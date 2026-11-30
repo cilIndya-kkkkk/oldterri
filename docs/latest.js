@@ -316,7 +316,7 @@ window.__fxvlog=function(msg){if(d&&window.console&&window.console.log){try{wind
       const exactTick = row.exactTick === void 0 ? row.tick : row.exactTick;
       if (exactTick === void 0) throw new Error("Opening attack is missing exactTick/tick");
       return {
-        tick: exactTickToInternalTick(Number(row.cycle), Number(exactTick)) + tickOffset + (Number(row.offset) || 0),
+        tick: exactTickToInternalTick(Number(row.cycle), Number(exactTick)) + (row.offset !== void 0 ? Number(row.offset) : tickOffset),
         percent: currentPercent / 100
       };
     });

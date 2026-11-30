@@ -1,8 +1,13 @@
 /* Per-attack opening offset settings. Test-only (injected only in the /test build).
    Defines window.__fxOpenOffsetSettings(), opened by the "Offset settings" button
    in the Opening setup panel. Auto-detects the strategy's attacks grouped by cycle,
-   shows one offset input per attack (negative = advance), and saves the strategy
-   with per-attack `offset` fields. The engine's normalizeStrategy applies row.offset.
+   shows one offset input per attack (negative = advance). Per-attack offset is
+   SEPARATE from the global offset: it defaults to the global, and the engine uses
+   an attack's explicit offset if set, else the global.
+
+   Migration: when the global offset changes, attacks whose stored offset equals the
+   OLD global are updated to the NEW global (so ones "following the global" track it).
+   The global at the last offset-apply is stored in settings.openingOffsetsGlobal.
    ES5 (iOS 12). */
 (function () {
   if (typeof window === "undefined") return;
@@ -19,6 +24,10 @@
       try { window.__fxAutoPersist(); } catch (e) {}
     }
   }
+  function globalOffset() {
+    var v = Number(settings().openingAutomationTickOffset);
+    return isFinite(v) ? v : 0;
+  }
   // The strategy to show: the user's custom one if set, else the default (Gbv5).
   function getBaseStrategy() {
     var s = settings();
@@ -32,14 +41,44 @@
     try { if (p && p.parentNode) p.parentNode.removeChild(p); } catch (e) {}
   }
 
+  // If the global offset changed since the offsets were applied, migrate any
+  // attack whose explicit offset equals the old global up to the new global.
+  function migrate(s) {
+    var newGlobal = globalOffset();
+    var oldGlobal = Number(s.openingOffsetsGlobal);
+    if (!isFinite(oldGlobal) || oldGlobal === newGlobal) return;
+    var base = getBaseStrategy();
+    if (!base || !base.attacks) { s.openingOffsetsGlobal = newGlobal; return; }
+    var changed = false;
+    for (var i = 0; i < base.attacks.length; i++) {
+      var a = base.attacks[i];
+      if (a.offset !== undefined && Number(a.offset) === oldGlobal) {
+        a.offset = newGlobal;
+        changed = true;
+      }
+    }
+    if (changed) {
+      var raw = settings().openingAutomationStrategy;
+      if (raw && raw.trim()) {
+        settings().openingAutomationStrategy = JSON.stringify(base);
+      }
+    }
+    s.openingOffsetsGlobal = newGlobal;
+  }
+
   function buildWindow() {
     removePanel(document.getElementById(PANEL_ID));
+    var s = settings();
+    migrate(s);
+    persist();
+    var newGlobal = globalOffset();
     var base = getBaseStrategy();
+
     var p = document.createElement("div");
     p.id = PANEL_ID;
     p.style.cssText = "position:fixed;top:8%;left:8%;width:84%;max-height:80%;overflow:auto;z-index:999999;background:rgba(0,0,0,0.92);color:#eee;font:12px sans-serif;padding:8px;border-radius:4px;";
     var title = document.createElement("div");
-    title.textContent = "Per-attack offsets (negative = advance)";
+    title.textContent = "Per-attack offsets (negative = advance). Global = " + newGlobal;
     title.style.cssText = "font-weight:bold;margin-bottom:4px;color:#9cf;";
     p.appendChild(title);
 
@@ -71,7 +110,7 @@
           var inp = document.createElement("input");
           inp.type = "number";
           inp.step = "0.1";
-          inp.value = Number(at.offset) || 0;
+          inp.value = (at.offset !== undefined) ? Number(at.offset) : newGlobal;
           inp.style.cssText = "width:72px;box-sizing:border-box;";
           inputs.push(inp);
           row.appendChild(lab);
@@ -96,13 +135,13 @@
         base.attacks[i].offset = v;
         if (v !== 0) anyNonZero = true;
       }
-      var s = settings();
-      var hadCustom = !!(s.openingAutomationStrategy && s.openingAutomationStrategy.trim());
+      var hadCustom = !!(settings().openingAutomationStrategy && settings().openingAutomationStrategy.trim());
       if (!hadCustom && !anyNonZero) {
-        s.openingAutomationStrategy = ""; // back to default
+        settings().openingAutomationStrategy = ""; // back to default
       } else {
-        s.openingAutomationStrategy = JSON.stringify(base);
+        settings().openingAutomationStrategy = JSON.stringify(base);
       }
+      settings().openingOffsetsGlobal = globalOffset();
       persist();
       try { alert("Offsets applied (applies next game)"); } catch (e) {}
       removePanel(p);
