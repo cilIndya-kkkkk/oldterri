@@ -7,8 +7,8 @@
 
 ## ★ 待办交接（下个对话接手）
 
-> **29 Nov 更新**：**B（16 框）已在旧设备上确认成功**（`inset:0` 修复有效，用户实测能弹出来、能玩）——**已解决**。A（Farm）和 C（update 工具）的修复在本地，**待真机/下次更新验证**。下方保留原始发现与方向，避免重复踩坑。
-> 29 Nov 还新增了：hakula 圆按钮（隐藏/显示控制块）、per-attack offset 功能（**测试部署在 `/oldterri/test`**）、测试部署机制。详见下节「★ 近期新增功能」。更新适配流程见 §3。
+> **29-30 Nov 更新**：**B（16 框）已在旧设备上确认成功**（`inset:0` 修复有效）——**已解决**。**per-attack offset 功能和 hakula 自定义图片选择已在旧设备验证，已上正式版**。A（Farm）和 C（update 工具）的修复在本地，**待真机/下次更新验证**。下方保留原始发现与方向，避免重复踩坑。
+> 30 Nov 还新增了：hakula 圆按钮（隐藏/显示控制块）、per-attack offset 功能（已上正式版）、hakula 自定义图片选择（已上正式版）、测试部署机制。详见下节「★ 近期新增功能」。更新适配流程见 §3。
 
 ### C. 给 oldterri 加自动更新工具（28 Nov 已做初版，待真机/下次更新验证）
 - 新工具在 `update/`（已 commit）：`update.py` + `hooks.json`（26 Nov 全量钩子，含 tick 计数器）+ 自带的 `derive_hooks.py` 副本（不再依赖易丢的 `/usr/tmp`）。
@@ -66,20 +66,20 @@
 
 ---
 
-## ★ 近期新增功能（29 Nov，测试部署在 /test）
+## ★ 近期新增功能（29-30 Nov，已上正式版）
 
-> 这批功能有风险，按用户要求**只在 `/oldterri/test` 里做**，稳定版 `/oldterri` 不动。**注意**：稳定版 opening setup 面板里有个"Offset settings"按钮（因为 openingControl.js 共用），它是**空的**（点开没反应，offset 窗口只在 /test 注入）。用户说"先放着"，以后会加上。
+> 这批功能最初在 `/oldterri/test` 里验证，**30 Nov 旧设备验证通过后已上正式版**（commit `eb2369c` 把功能移入稳定版，`extraFeaturesBundle` 总是注入）。测试部署机制保留（见下），以后新功能还能先上 /test。
 
 ### 测试部署机制（build.js 的 test 模式）
 - `build.js` 支持 `OLDTERRI_TEST=1 node build.js` → 输出到 `docs/test/`（线上 `/oldterri/test/`），稳定版输出到 `docs/`（`/oldterri/`）。
-- 测试专属的代码在 `const testOnlyBundle = isTest ? (defaultStrategyData + offsetControlBundle) : ""`。只有 isTest 时才注入。
+- 已上正式版的功能在 `const extraFeaturesBundle = defaultStrategyData + offsetControlBundle + imagePickerBundle`（**总是注入**）。以后新功能若要先测，再加进一个 `isTest` 条件分组。
 - **提交/部署时要同时构建并提交两个版本**（`node build.js` 和 `OLDTERRI_TEST=1 node build.js`），否则 `/test` 或 `/` 会缺。
 
-### hakula 圆按钮（隐藏/显示控制，已部署到稳定版）
-- `automation/full/hideToggle.js`：一个 44px 圆形按钮，背景是 `static/hakula.png`（我把 WebP 转成 PNG，因为 **iOS 12 不支持 WebP**）。点按隐藏/显示 `fxAutoControls`（Farm/Opening/Inf）和 `fxOpeningSetupBtn`（Opening setup），**不隐藏自己**。可触摸拖动，位置持久化（`fx_hide_pos`）。
+### hakula 圆按钮（隐藏/显示控制，已上正式版）
+- `automation/full/hideToggle.js`：一个 44px 圆形按钮，背景是 `static/hakula.png`（我把 WebP 转成 PNG，因为 **iOS 12 不支持 WebP**）。点按隐藏/显示 `fxAutoControls`（Farm/Opening/Inf）和 `fxOpeningSetupBtn`（Opening setup），**不隐藏自己**。可触摸拖动，位置持久化（`fx_hide_pos`）。暴露 `window.__fxControlsHidden()`（供图片选择框联动）。
 - build.js 把 `static/hakula.png` 复制到 `docs/` 和 `docs/test/`。**iOS 12 无 WebP，别用 webp。**
 
-### per-attack offset 功能（test-only）
+### per-attack offset 功能（已上正式版）
 - 用户想法：针对旧设备延迟，给**开局策略的每个攻击**配独立 offset（负数=提前）。
 - **语义**（用户明确）：
   - 每个攻击的 offset 是**独立的**（不是相对全局加减），引擎对每个攻击用它的 `offset`，**没有显式 offset 就回退到全局 offset**（`openingAutomationTickOffset`）。
@@ -89,10 +89,15 @@
   `tick = exactTickToInternalTick(cycle, exactTick) + (row.offset !== void 0 ? Number(row.offset) : tickOffset)`（独立 offset，回退全局）。
 - UI：`automation/full/offsetControl.js`，定义 `window.__fxOpenOffsetSettings()`，由 opening setup 面板的 "Offset settings" 按钮触发。自动按 cycle 分组显示当前策略（或默认 Gbv5）的攻击，每个攻击一个 offset 输入。
 - 默认策略（Gbv5）嵌入为 `window.__fxDefaultStrategy`（build.js 里，与引擎内置一致，作 UI 初始化来源）。
-- **待真机验证**：offset 是否真的按预期调整攻击时序、迁移是否生效。只能通过 `/test` 测。
+- 已旧设备验证，已上正式版。
+
+### hakula 自定义图片选择（已上正式版）
+- `automation/full/imagePicker.js`：一个**可移动**小悬浮框（"换图"），**仅在 hakula 显示控件时出现**（通过 `window.__fxControlsHidden()` 联动，controls 隐藏时它也隐藏）。点它打开本地图片选择器，**用 canvas 把图片中心裁剪缩到 128x128 PNG**（iOS 12 无 WebP，输出 PNG），设为 hakula 按钮背景，存 localStorage `fx_hide_img`。位置持久化 `fx_imgpicker_pos`。
+- 因 localStorage 上限约 5MB，必须 canvas 缩小后再存（128x128 只有几 KB）。
+- 已旧设备验证，已上正式版。
 
 ### 状态
-- 稳定版 `/oldterri/`：无 offset UI（引擎改动无害，回退全局）。有 hakula 圆按钮。
+- 稳定版 `/oldterri/` 与测试版 `/oldterri/test/` 当前一致（功能都验证通过已上正式版）。
 - 测试版 `/oldterri/test/`：有 offset 功能 + 稳定版全部。
 - 用户表示待测的：offset 时序、迁移。
 
@@ -200,7 +205,7 @@ python3 ~/goodupdate/derive_hooks.py \
 - **gameState 稳健判断**：基于"玩家有领土/兵力"。若某局玩家 0 领土开局有延迟，开场自动化可能晚几 tick。需真机确认。
 - **cancelAttack=sI 由工具确认**（我手工也是 sI，工具验证一致）。sendSupport=s2 是工具纠正的。
 - **策略只嵌入了 >=2500 land 的**（best-2520 到 best-3960），因用户只要大目标的。
-- **per-attack offset 功能待真机验证**：/test 里配 offset 后进局看攻击是否按预期提前/延后、迁移是否生效。
+- **per-attack offset 功能**：已旧设备验证、已上正式版。它的作用正是补偿"第 2 cycle 起攻击延迟"——如果用户反馈 offset 没按预期生效，需再查（可能和那个延迟是同一性能根因）。
 
 ## 6. 关键文件速查
 - `build.js` — 编排所有补丁 + rawChecks + 策略内嵌 + test 模式 + 默认策略内嵌 + hakula.png 复制。
