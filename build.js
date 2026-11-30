@@ -7,7 +7,12 @@ import path from 'path';
 
 const __dirname = path.dirname(new URL(import.meta.url).pathname);
 const gamePath = path.join(__dirname, 'game', 'latest.js');
-const outDir = path.join(__dirname, 'docs');
+
+// Test mode: OLDTERRI_TEST=1 builds the in-development features to docs/test/
+// (served at /oldterri/test) so risky changes can be tested without touching the
+// stable /oldterri deployment.
+const isTest = process.env.OLDTERRI_TEST === "1";
+const outDir = isTest ? path.join(__dirname, 'docs', 'test') : path.join(__dirname, 'docs');
 
 const script = fs.readFileSync(gamePath, 'utf8');
 
@@ -23,6 +28,7 @@ const injectionA = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'i
 const controlBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'control.js'), 'utf8');
 const openingControlBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'openingControl.js'), 'utf8');
 const hideToggleBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'hideToggle.js'), 'utf8');
+const offsetControlBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'offsetControl.js'), 'utf8');
 
 // Researched opening strategies from ~/ttresearch/opening/data/best/*.json.
 // Their `attacks` are arrays [cycle, exactTick, percent]; the engine needs
@@ -50,6 +56,40 @@ try {
 } catch (e) {
   console.warn('no researched strategies available (' + e.message + ')');
 }
+// The default opening strategy (Gbv5) — same as the engine's built-in default.
+// Exposed so the per-attack offset UI can initialize from it (the engine's own
+// cachedDefaultStrategy is not otherwise reachable from the UI).
+const defaultStrategyData = 'window.__fxDefaultStrategy=' + JSON.stringify({
+  name: "Gbv5 opening",
+  endTick: 508,
+  stopAt: [100, 100, 100, 100, 100],
+  attacks: [
+    { cycle: 1, keybinds: "", exactTick: 7.0, percent: 20.8008 },
+    { cycle: 1, keybinds: "", exactTick: 9.1, percent: 17.8711, targetLand: 144, targetTroops: 799 },
+    { cycle: 2, keybinds: "", exactTick: 6.1, percent: 16.5039 },
+    { cycle: 2, keybinds: "", exactTick: 7.5, percent: 18.75 },
+    { cycle: 2, keybinds: "", exactTick: 8.2, percent: 39.9414 },
+    { cycle: 2, keybinds: "", exactTick: 9.6, percent: 24.2188, targetLand: 544, targetTroops: 1043 },
+    { cycle: 3, keybinds: "", exactTick: 6.6, percent: 0.0977 },
+    { cycle: 3, keybinds: "", exactTick: 7.3, percent: 22.3633 },
+    { cycle: 3, keybinds: "", exactTick: 8.0, percent: 52.7344 },
+    { cycle: 3, keybinds: "", exactTick: 9.4, percent: 30.1758, targetLand: 1104, targetTroops: 1650 },
+    { cycle: 4, keybinds: "", exactTick: 6.4, percent: 0.0977 },
+    { cycle: 4, keybinds: "", exactTick: 7.1, percent: 47.2656 },
+    { cycle: 4, keybinds: "", exactTick: 8.5, percent: 36.1328 },
+    { cycle: 4, keybinds: "", exactTick: 9.2, percent: 88.3789, targetLand: 2244, targetTroops: 2474 },
+    { cycle: 5, keybinds: "", exactTick: 6.2, percent: 28.7109 },
+    { cycle: 5, keybinds: "", exactTick: 7.6, percent: 23.9258 },
+    { cycle: 5, keybinds: "", exactTick: 8.3, percent: 31.8359 },
+    { cycle: 5, keybinds: "", exactTick: 9.0, percent: 71.7773, targetLand: 3784, targetTroops: 4361 }
+  ]
+}) + ';';
+
+// Test-only additions (the per-attack offset feature): the default strategy (so
+// the offset UI can initialize from it) and the offset control window. Only in
+// the /test build; the stable build stays untouched.
+const testOnlyBundle = isTest ? (defaultStrategyData + offsetControlBundle) : "";
+
 const windowAEGetter =
   `if(typeof Object.defineProperty==="function"){try{Object.defineProperty(window,"aE",{get:function(){return typeof aE!=="undefined"?aE:null;},configurable:true});Object.defineProperty(window,"ah",{get:function(){return typeof ah!=="undefined"?ah:null;},configurable:true});}catch(__ge){}}`;
 
@@ -127,7 +167,7 @@ const patches = [
   // Mirror the game's console logs to an on-screen box (for the console-less
   // iOS 12 device), and load the automation engine. Prepended before the game's
   // IIFE so window.__fx exists before the in-game block runs.
-  ['"use strict";    (function () {', verifyLog + consoleMirror + engineBundle + controlBundle + openingControlBundle + hideToggleBundle + strategiesData + '"use strict";    (function () {'],
+  ['"use strict";    (function () {', verifyLog + consoleMirror + engineBundle + controlBundle + openingControlBundle + hideToggleBundle + testOnlyBundle + strategiesData + '"use strict";    (function () {'],
   // Inject the in-game automation bindings at the start of `function dN` (the
   // mouse/input action manager constructor), exposing the game internals. The
   // window.aE getter lets the engine's getVar("gameState") work (IIFE not stripped).

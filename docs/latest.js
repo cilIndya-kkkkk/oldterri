@@ -316,7 +316,7 @@ window.__fxvlog=function(msg){if(d&&window.console&&window.console.log){try{wind
       const exactTick = row.exactTick === void 0 ? row.tick : row.exactTick;
       if (exactTick === void 0) throw new Error("Opening attack is missing exactTick/tick");
       return {
-        tick: exactTickToInternalTick(Number(row.cycle), Number(exactTick)) + tickOffset,
+        tick: exactTickToInternalTick(Number(row.cycle), Number(exactTick)) + tickOffset + (Number(row.offset) || 0),
         percent: currentPercent / 100
       };
     });
@@ -1873,10 +1873,19 @@ window.__fxvlog=function(msg){if(d&&window.console&&window.console.log){try{wind
     close.style.cssText = "padding:3px 10px;";
     close.onclick = function () { visible = false; refresh(); };
 
+    // Per-attack offset settings (opens a separate window; inert unless the
+    // offsetControl script is loaded in the test build).
+    var offsetBtn = document.createElement("button");
+    offsetBtn.textContent = "Offset settings";
+    offsetBtn.style.cssText = "margin-left:6px;padding:3px 10px;";
+    offsetBtn.onclick = function () {
+      if (window.__fxOpenOffsetSettings) window.__fxOpenOffsetSettings();
+    };
+
     p.appendChild(offL); p.appendChild(off);
     p.appendChild(stratL); p.appendChild(ta);
     p.appendChild(presetSel);
-    p.appendChild(apply); p.appendChild(close);
+    p.appendChild(apply); p.appendChild(offsetBtn); p.appendChild(close);
     document.body.appendChild(p);
     return p;
   }

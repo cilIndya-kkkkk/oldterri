@@ -314,7 +314,7 @@
       const exactTick = row.exactTick === void 0 ? row.tick : row.exactTick;
       if (exactTick === void 0) throw new Error("Opening attack is missing exactTick/tick");
       return {
-        tick: exactTickToInternalTick(Number(row.cycle), Number(exactTick)) + tickOffset,
+        tick: exactTickToInternalTick(Number(row.cycle), Number(exactTick)) + tickOffset + (Number(row.offset) || 0),
         percent: currentPercent / 100
       };
     });
