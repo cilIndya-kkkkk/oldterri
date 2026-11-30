@@ -7,7 +7,8 @@
 
 ## ★ 待办交接（下个对话接手）
 
-> 28 Nov 进展：**B 已打补丁待真机确认**，**C 已有初版工具待下次更新验证**，A 仍未修。下面保留原始发现与方向，避免重复踩坑。
+> **29 Nov 更新**：**B（16 框）已在旧设备上确认成功**（`inset:0` 修复有效，用户实测能弹出来、能玩）——**已解决**。A（Farm）和 C（update 工具）的修复在本地，**待真机/下次更新验证**。下方保留原始发现与方向，避免重复踩坑。
+> 29 Nov 还新增了：hakula 圆按钮（隐藏/显示控制块）、per-attack offset 功能（**测试部署在 `/oldterri/test`**）、测试部署机制。详见下节「★ 近期新增功能」。更新适配流程见 §3。
 
 ### C. 给 oldterri 加自动更新工具（28 Nov 已做初版，待真机/下次更新验证）
 - 新工具在 `update/`（已 commit）：`update.py` + `hooks.json`（26 Nov 全量钩子，含 tick 计数器）+ 自带的 `derive_hooks.py` 副本（不再依赖易丢的 `/usr/tmp`）。
@@ -45,8 +46,9 @@
 - 方向：放宽阈值（降 sendTroops<200、minLand）或调单机下的参数。**需设备实测确认，不能盲改。**
 - 也检查 `canAttack`（`bw.fe`）在单机下对 bot 是否返回 true（若返回 false 会跳过所有 bot）。
 
-### B. 16 框验证码旧设备弹不出来（28 Nov 已修一处 + 加了诊断，**待真机确认**）
-- 现象：iOS 12 旧设备上 16 框验证码弹不出来，进大厅后没验证 UI，被踢。**新设备正常**。
+### B. 16 框验证码旧设备弹不出来（**29 Nov 已解决，用户实测成功**）
+- **结论**：`inset:0` 的修复（见下）+ 纯 inline px 几何双保险，在旧设备上实测能弹出来、能完成验证、能玩。**已解决**。
+- 现象（历史）：iOS 12 旧设备上 16 框验证码弹不出来，进大厅后没验证 UI，被踢。**新设备正常**。
 - **28 Nov 进展（本次）**：找到高度可疑的根因——16 框浮层的 CSS 是 `.captcha-overlay{position:fixed;inset:0;...}`，`inset` 简写 Safari 14.1 才支持，iOS 12 直接忽略。浮层是 append 到 body、排在全屏 canvas 之后，没有 offset 就停在静态位置（屏幕外），所以"触发了但看不见"。`build.js` 已补 `top:0;left:0;right:0;bottom:0`（保留 inset 给新设备），并给按钮补 `-webkit-appearance:none`。
 - **双保险**：除改 CSS 字符串外，`dp.resize()` 里还给浮层写了纯 inline 的 px 几何（`position:fixed;top/left/right/bottom:0;width/height:100%;z-index:999999`，grid 列和 16 个 tile 也都用 px 写死），不依赖 CSS 简写/变量；`resize` 每次都会重算。
 - **诊断链**：`build.js` 加了 `__fxvlog()`（仅 `?debug=1` 生效，平时完全 no-op），在 8 个关键点打点：`bX.dv → ed.show → ef.eq(et 5 请求) → aco(服务端下发 17 张图) → dp.show → ov → ef.show → ef.eu`。`resize` 里还会打印浮层 `getBoundingClientRect()` 和 viewport 尺寸，可直接确认是否还在屏幕外。旧设备开 `?debug=1` 看日志停在哪一步；**诊断完记得关 debug**（会掉帧）。
@@ -61,6 +63,38 @@
   2. 或真 token 中转（现代设备取 Turnstile token 传给旧设备，token 有时效，需实时）。
 - 诊断手段：旧设备没 console，靠 debug 框。给旧设备 URL 加 `?debug=1`，看有没有验证相关日志（turnstile/验证码相关），判断到哪一步。**注意 debug 框在 `?debug=1` 时是开的，会掉帧，诊断完记得关。**
 - 兜底：如果 16 框和 Turnstile 在 iOS 12 都无解，可能得走"真 token 中转"或"16 框自动解（OCR，用户之前抵触）"。
+
+---
+
+## ★ 近期新增功能（29 Nov，测试部署在 /test）
+
+> 这批功能有风险，按用户要求**只在 `/oldterri/test` 里做**，稳定版 `/oldterri` 不动。**注意**：稳定版 opening setup 面板里有个"Offset settings"按钮（因为 openingControl.js 共用），它是**空的**（点开没反应，offset 窗口只在 /test 注入）。用户说"先放着"，以后会加上。
+
+### 测试部署机制（build.js 的 test 模式）
+- `build.js` 支持 `OLDTERRI_TEST=1 node build.js` → 输出到 `docs/test/`（线上 `/oldterri/test/`），稳定版输出到 `docs/`（`/oldterri/`）。
+- 测试专属的代码在 `const testOnlyBundle = isTest ? (defaultStrategyData + offsetControlBundle) : ""`。只有 isTest 时才注入。
+- **提交/部署时要同时构建并提交两个版本**（`node build.js` 和 `OLDTERRI_TEST=1 node build.js`），否则 `/test` 或 `/` 会缺。
+
+### hakula 圆按钮（隐藏/显示控制，已部署到稳定版）
+- `automation/full/hideToggle.js`：一个 44px 圆形按钮，背景是 `static/hakula.png`（我把 WebP 转成 PNG，因为 **iOS 12 不支持 WebP**）。点按隐藏/显示 `fxAutoControls`（Farm/Opening/Inf）和 `fxOpeningSetupBtn`（Opening setup），**不隐藏自己**。可触摸拖动，位置持久化（`fx_hide_pos`）。
+- build.js 把 `static/hakula.png` 复制到 `docs/` 和 `docs/test/`。**iOS 12 无 WebP，别用 webp。**
+
+### per-attack offset 功能（test-only）
+- 用户想法：针对旧设备延迟，给**开局策略的每个攻击**配独立 offset（负数=提前）。
+- **语义**（用户明确）：
+  - 每个攻击的 offset 是**独立的**（不是相对全局加减），引擎对每个攻击用它的 `offset`，**没有显式 offset 就回退到全局 offset**（`openingAutomationTickOffset`）。
+  - UI 里每个攻击默认显示**全局 offset**（不是 0）。
+  - **迁移**：改了全局 offset 后进 offset 设置，**offset 等于旧全局的 attack 自动更新成新全局**（存了 `openingOffsetsGlobal`，打开时对比迁移）。
+- 引擎改动：`automation/full/engine.js` 的 `normalizeStrategy` 改为
+  `tick = exactTickToInternalTick(cycle, exactTick) + (row.offset !== void 0 ? Number(row.offset) : tickOffset)`（独立 offset，回退全局）。
+- UI：`automation/full/offsetControl.js`，定义 `window.__fxOpenOffsetSettings()`，由 opening setup 面板的 "Offset settings" 按钮触发。自动按 cycle 分组显示当前策略（或默认 Gbv5）的攻击，每个攻击一个 offset 输入。
+- 默认策略（Gbv5）嵌入为 `window.__fxDefaultStrategy`（build.js 里，与引擎内置一致，作 UI 初始化来源）。
+- **待真机验证**：offset 是否真的按预期调整攻击时序、迁移是否生效。只能通过 `/test` 测。
+
+### 状态
+- 稳定版 `/oldterri/`：无 offset UI（引擎改动无害，回退全局）。有 hakula 圆按钮。
+- 测试版 `/oldterri/test/`：有 offset 功能 + 稳定版全部。
+- 用户表示待测的：offset 时序、迁移。
 
 ---
 
@@ -161,16 +195,23 @@ python3 ~/goodupdate/derive_hooks.py \
 ## 5. 已知问题 / 待办
 
 - **控制 UI 是否在 iOS 12 上正常显示/交互**：未在真机验证。游戏会删 body 的 DIV/INPUT/BUTTON，control 用 setInterval 重挂。右下角 `fxAutoControls`（Farm/Opening/Inf 整块）28 Nov 起也改成可触摸拖动（与 `fxOpeningSetupBtn` 同款 touch 事件 + `__moved` 抑制误触 + localStorage `fx_controls_pos` 持久化），位置每 500ms 重挂后仍保留。
-- **16 框验证**：需确认在最新游戏上仍能弹出并完成。
-- **automation 在新版上能否跑**：26 Nov 适配已部署，但**尚未在设备上验证自动化实际攻防**。这是最大的未知。
+- **16 框验证**：**29 Nov 已确认旧设备能用**（用户实测能弹、能玩）。已解决。
+- **automation 在新版上能否跑**：用户已在设备上验证**能跑**（26 Nov 适配生效）。**但用户反馈从第 2 个 cycle 起攻击有明显延迟**（旧设备性能），比第 1 个 cycle 大很多，原因未定位（疑似定位逻辑随领土增长变重 + 旧硬件）。per-attack offset 功能（/test）正是为补偿这个延迟做的。
 - **gameState 稳健判断**：基于"玩家有领土/兵力"。若某局玩家 0 领土开局有延迟，开场自动化可能晚几 tick。需真机确认。
 - **cancelAttack=sI 由工具确认**（我手工也是 sI，工具验证一致）。sendSupport=s2 是工具纠正的。
 - **策略只嵌入了 >=2500 land 的**（best-2520 到 best-3960），因用户只要大目标的。
+- **per-attack offset 功能待真机验证**：/test 里配 offset 后进局看攻击是否按预期提前/延后、迁移是否生效。
 
 ## 6. 关键文件速查
-- `build.js` — 编排所有补丁 + rawChecks + 策略内嵌。
-- `automation/full/engine.js` — 引擎（ES5，勿手改，改 stub 后重打包）。
+- `build.js` — 编排所有补丁 + rawChecks + 策略内嵌 + test 模式 + 默认策略内嵌 + hakula.png 复制。
+- `automation/full/engine.js` — 引擎（ES5，勿手改，改 stub 后重打包）。已改 `normalizeStrategy` 支持 per-attack `offset`（独立，回退全局）。
 - `automation/full/injectionA.js` — 游戏内绑定（游戏更新时改这里的名）。
-- `automation/full/control.js` / `openingControl.js` — 控制 UI。
+- `automation/full/control.js` — 右下角 Farm/Opening/Inf（可拖动）。
+- `automation/full/openingControl.js` — Opening setup 面板（含"Offset settings"按钮，/test 生效）。
+- `automation/full/hideToggle.js` — hakula 圆按钮（隐藏/显示控制）。
+- `automation/full/offsetControl.js` — per-attack offset 窗口（test-only）。
+- `update/` — 自动更新工具（update.py + hooks.json + derive_hooks.py）。
+- `static/hakula.png` — hakula 圆按钮图标（PNG，iOS 12 无 WebP）。
+- `docs/` — 稳定版（`/oldterri/`）；`docs/test/` — 测试版（`/oldterri/test/`）。
 - `game/latest.js` — 当前 26 Nov 游戏。
 - 顶层 `~/HANDOFF.md` — 多项目总交接（含 goodclient/srez/oldterri）。
