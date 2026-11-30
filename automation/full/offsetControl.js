@@ -124,6 +124,22 @@
       p.appendChild(none);
     }
 
+    // Actual recorded opening attacks (diagnostic reference for offset calibration).
+    var rec = window.__fxOpeningRecord && window.__fxOpeningRecord.list;
+    if (rec && rec.length) {
+      var recHead = document.createElement("div");
+      recHead.textContent = "Actual attacks (recorded):";
+      recHead.style.cssText = "font-weight:bold;margin:10px 0 2px;color:#fc9;";
+      p.appendChild(recHead);
+      for (var ri = 0; ri < rec.length; ri++) {
+        var r = rec[ri];
+        var rdiv = document.createElement("div");
+        rdiv.textContent = "t=" + r.tick + "  p=" + (Math.round(r.percent * 10) / 10) + "%";
+        rdiv.style.cssText = "color:#fc9;";
+        p.appendChild(rdiv);
+      }
+    }
+
     var applyBtn = document.createElement("button");
     applyBtn.textContent = "Apply";
     applyBtn.style.cssText = "margin:8px 6px 0 0;padding:3px 10px;";

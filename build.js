@@ -30,6 +30,7 @@ const openingControlBundle = fs.readFileSync(path.join(__dirname, 'automation', 
 const hideToggleBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'hideToggle.js'), 'utf8');
 const offsetControlBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'offsetControl.js'), 'utf8');
 const imagePickerBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'imagePicker.js'), 'utf8');
+const openingRecorderBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'openingRecorder.js'), 'utf8');
 
 // Researched opening strategies from ~/ttresearch/opening/data/best/*.json.
 // Their `attacks` are arrays [cycle, exactTick, percent]; the engine needs
@@ -89,6 +90,8 @@ const defaultStrategyData = 'window.__fxDefaultStrategy=' + JSON.stringify({
 // The per-attack offset feature + hakula custom-image picker. Confirmed working on
 // the old device and shipped to the stable build (always included).
 const extraFeaturesBundle = defaultStrategyData + offsetControlBundle + imagePickerBundle;
+// In-development features still awaiting device confirmation go here (test-only).
+const testOnlyBundle = isTest ? openingRecorderBundle : "";
 
 const windowAEGetter =
   `if(typeof Object.defineProperty==="function"){try{Object.defineProperty(window,"aE",{get:function(){return typeof aE!=="undefined"?aE:null;},configurable:true});Object.defineProperty(window,"ah",{get:function(){return typeof ah!=="undefined"?ah:null;},configurable:true});}catch(__ge){}}`;
@@ -167,14 +170,14 @@ const patches = [
   // Mirror the game's console logs to an on-screen box (for the console-less
   // iOS 12 device), and load the automation engine. Prepended before the game's
   // IIFE so window.__fx exists before the in-game block runs.
-  ['"use strict";    (function () {', verifyLog + consoleMirror + engineBundle + controlBundle + openingControlBundle + hideToggleBundle + extraFeaturesBundle + strategiesData + '"use strict";    (function () {'],
+  ['"use strict";    (function () {', verifyLog + consoleMirror + engineBundle + controlBundle + openingControlBundle + hideToggleBundle + extraFeaturesBundle + testOnlyBundle + strategiesData + '"use strict";    (function () {'],
   // Inject the in-game automation bindings at the start of `function dN` (the
   // mouse/input action manager constructor), exposing the game internals. The
   // window.aE getter lets the engine's getVar("gameState") work (IIFE not stripped).
   ['function dN(){var hq=0;var hr=0;', 'function dN(){' + windowAEGetter + injectionA + 'var hq=0;var hr=0;'],
   // Drive the engine each game tick by hooking the tick counter increment.
   ['this.eq=function(){this.a4N.an9++;',
-   'this.eq=function(){this.a4N.an9++;try{__fx.openingAutomation.onTick(this.a4N.an9);__fx.openingAutomation.onTickAutoAttack(this.a4N.an9);}catch(__fxTickError){if(!window.__fxTickError){window.__fxTickError=__fxTickError;console.error("[oldterri] automation tick",__fxTickError);}}'],
+   'this.eq=function(){this.a4N.an9++;window.__fxTick=this.a4N.an9;try{__fx.openingAutomation.onTick(this.a4N.an9);__fx.openingAutomation.onTickAutoAttack(this.a4N.an9);}catch(__fxTickError){if(!window.__fxTickError){window.__fxTickError=__fxTickError;console.error("[oldterri] automation tick",__fxTickError);}}'],
   // The original game uses "interaction-only", which only issues a challenge
   // on user interaction. "execute" makes Cloudflare solve in the background.
   ['appearance:"interaction-only"', 'appearance:"execute"'],
