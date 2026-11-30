@@ -86,10 +86,9 @@ const defaultStrategyData = 'window.__fxDefaultStrategy=' + JSON.stringify({
   ]
 }) + ';';
 
-// Test-only additions (the per-attack offset feature): the default strategy (so
-// the offset UI can initialize from it) and the offset control window. Only in
-// the /test build; the stable build stays untouched.
-const testOnlyBundle = isTest ? (defaultStrategyData + offsetControlBundle + imagePickerBundle) : "";
+// The per-attack offset feature + hakula custom-image picker. Confirmed working on
+// the old device and shipped to the stable build (always included).
+const extraFeaturesBundle = defaultStrategyData + offsetControlBundle + imagePickerBundle;
 
 const windowAEGetter =
   `if(typeof Object.defineProperty==="function"){try{Object.defineProperty(window,"aE",{get:function(){return typeof aE!=="undefined"?aE:null;},configurable:true});Object.defineProperty(window,"ah",{get:function(){return typeof ah!=="undefined"?ah:null;},configurable:true});}catch(__ge){}}`;
@@ -168,7 +167,7 @@ const patches = [
   // Mirror the game's console logs to an on-screen box (for the console-less
   // iOS 12 device), and load the automation engine. Prepended before the game's
   // IIFE so window.__fx exists before the in-game block runs.
-  ['"use strict";    (function () {', verifyLog + consoleMirror + engineBundle + controlBundle + openingControlBundle + hideToggleBundle + testOnlyBundle + strategiesData + '"use strict";    (function () {'],
+  ['"use strict";    (function () {', verifyLog + consoleMirror + engineBundle + controlBundle + openingControlBundle + hideToggleBundle + extraFeaturesBundle + strategiesData + '"use strict";    (function () {'],
   // Inject the in-game automation bindings at the start of `function dN` (the
   // mouse/input action manager constructor), exposing the game internals. The
   // window.aE getter lets the engine's getVar("gameState") work (IIFE not stripped).
