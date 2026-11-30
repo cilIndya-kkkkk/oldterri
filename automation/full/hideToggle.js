@@ -9,6 +9,9 @@
   var hidden = false;
   var bpos = null;
 
+  // Expose the hidden state so the (test-only) image picker can show/hide with it.
+  window.__fxControlsHidden = function () { return hidden; };
+
   function controls() {
     var list = [];
     var c = document.getElementById("fxAutoControls");

@@ -29,6 +29,7 @@ const controlBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full',
 const openingControlBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'openingControl.js'), 'utf8');
 const hideToggleBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'hideToggle.js'), 'utf8');
 const offsetControlBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'offsetControl.js'), 'utf8');
+const imagePickerBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'imagePicker.js'), 'utf8');
 
 // Researched opening strategies from ~/ttresearch/opening/data/best/*.json.
 // Their `attacks` are arrays [cycle, exactTick, percent]; the engine needs
@@ -88,7 +89,7 @@ const defaultStrategyData = 'window.__fxDefaultStrategy=' + JSON.stringify({
 // Test-only additions (the per-attack offset feature): the default strategy (so
 // the offset UI can initialize from it) and the offset control window. Only in
 // the /test build; the stable build stays untouched.
-const testOnlyBundle = isTest ? (defaultStrategyData + offsetControlBundle) : "";
+const testOnlyBundle = isTest ? (defaultStrategyData + offsetControlBundle + imagePickerBundle) : "";
 
 const windowAEGetter =
   `if(typeof Object.defineProperty==="function"){try{Object.defineProperty(window,"aE",{get:function(){return typeof aE!=="undefined"?aE:null;},configurable:true});Object.defineProperty(window,"ah",{get:function(){return typeof ah!=="undefined"?ah:null;},configurable:true});}catch(__ge){}}`;
