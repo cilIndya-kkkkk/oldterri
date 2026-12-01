@@ -226,6 +226,35 @@ const patches = [
    'oe.style.setProperty("--tile",size+"px");oe.style.position="fixed";oe.style.top="0";oe.style.left="0";oe.style.right="0";oe.style.bottom="0";oe.style.width="100%";oe.style.height="100%";oe.style.zIndex="999999";if(og){og.style.gridTemplateColumns="repeat(4,"+size+"px)";}if(oh){oh.style.width=size+"px";oh.style.height=size+"px";if(oh.parentNode){oh.parentNode.style.width=(4*size)+"px";oh.parentNode.style.height=size+"px";}}for(var __i=0;__i<ok.length;__i++){ok[__i].style.width=size+"px";ok[__i].style.height=size+"px";}var __r=oe.getBoundingClientRect();window.__fxvlog("resize tile="+size+" vp="+window.innerWidth+"x"+window.innerHeight+" rect="+__r.top+","+__r.left+","+__r.width+","+__r.height);};']
 ];
 
+// --- D: spawn-selection spawn-point nametag (test-only, awaiting device check) ---
+// The raw game draws each player's spawn marker during spawn selection in `amV`
+// (gated by aE.iB = selectableSpawn). After drawing the marker we render the
+// player's game name (ah.a4x[aC]) below it, simplified to always show every name
+// (no selected-highlight / team tags). ES5, iOS 12 compatible. The patch anchor is
+// unique in the current game; if it stops matching, build fails loudly. This is
+// pushed to `patches` only in test mode so the stable /oldterri build is untouched.
+const spawnNameInjection =
+  `if(typeof zE.fillText==="function"){` +
+  `zE.save();zE.setTransform(1,0,0,1,0,0);` +
+  `var __spZ=j3*11;if(__spZ<10){__spZ=10;}` +
+  `zE.font=__spZ+"px Trebuchet MS, Arial, sans-serif";` +
+  `zE.textAlign="center";zE.textBaseline="top";` +
+  `zE.lineWidth=3;zE.strokeStyle="rgba(0,0,0,0.9)";` +
+  `zE.fillStyle="#ffffff";` +
+  `var __spN=typeof ah!=="undefined"&&ah&&ah.a4x?ah.a4x[aC]:null;` +
+  `if(__spN){var __spL=__spN.length>18?__spN.slice(0,18)+"…":__spN;` +
+  `zE.strokeText(__spL,fs+hK/2,fu+hK+2);` +
+  `zE.fillText(__spL,fs+hK/2,fu+hK+2);` +
+  `}` +
+  `zE.restore();}`;
+
+if (isTest) {
+  patches.push([
+    'zE.drawImage(amU[aE.il?bj.fj[aC]:1],0,0);}',
+    'zE.drawImage(amU[aE.il?bj.fj[aC]:1],0,0);' + spawnNameInjection + '}',
+  ]);
+}
+
 fs.mkdirSync(outDir, { recursive: true });
 let out = script;
 for (const [search, replacement] of patches) {
