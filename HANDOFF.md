@@ -28,6 +28,15 @@
 - 相关构建脚本（dev-side，`/usr/tmp` 可能被清，需时可重建）：`/data/data/com.termux/files/usr/tmp/opencode/autobuild/`（stub_settings.js、stub_gameInterface.js、entry.js、build_engine.mjs 用 esbuild 打引擎；extract_injection.mjs 从 goodclient 补丁提取注入A）。
 - **注意**：引擎 getVar 的 gameState 已改稳健判断（玩家有领土/兵力即视为对局），不再依赖会变的 gameState 名，所以那处不用每次重推。a48 门控（state===2）曾试过但**会卡住开场自动化，已废弃**——别再用。
 
+### D. 选点阶段出生点 nametag（新功能，未做）
+- 需求：选点（准备）阶段，在每个玩家的出生点渲染 nametag，显示玩家游戏名（不是无字ID）。
+- **已确认 goodclient 已有此功能**：`patches/highlightSpawnpoints.js` 就在选点阶段渲染出生点名字（`showSpawnPointNames` 控制，从 `playerData.rawPlayerNames[i]` 读名，描边+填充画在出生点）。**移植到 oldterri 即可，不用从零写**。
+- 移植难点（代码理解详见 `CODE_NOTES.md`）：
+  - goodclient 用 `replaceCode`（匹配 UglifyJS 压缩后的代码模式），oldterri 是**对原始游戏文本替换**（不重新压缩），**注入点的代码格式不同，需在原始 26 Nov 游戏里重新定位**。
+  - goodclient 的注入代码引用 FX 的 `__fx.settings.showSpawnPointNames`/`__fx.selectedSpawnPlayer`/`__fx.getTeamTag` 等，oldterri 没有 FX settings UI。**先简化为"选点阶段总是显示每个玩家名字"**（不搞 selected 高亮/队标），最省事。
+  - 我没法在设备上测渲染效果，需你实测。
+- 建议在 `/test` 里做（沿用测试部署机制）。
+
 ### A. Farm 打不了人机（单机）—— 28 Nov 已找到并修复根因（待真机确认）
 - 现象：单机（人机）时，Farm 清野模式定位不到人机来打。
 - **根因**：`injectionA.js` 里一批 22 Nov 的字段名在 26 Nov 改名后没跟上（手工适配漏掉，token 对齐工具当时没覆盖这些 hook）：
