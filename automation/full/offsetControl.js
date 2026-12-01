@@ -133,19 +133,20 @@
     p.appendChild(recHead);
     if (rec && rec.length) {
       var recCount = document.createElement("div");
-      recCount.textContent = "recorded " + rec.length + " (server-executed attacks, first 5 cycles, tick<500)";
+      recCount.textContent = "recorded " + rec.length + " executions (first 5 cycles, tick<500); sent=" + (window.__fxOpeningRecord && window.__fxOpeningRecord.sent ? window.__fxOpeningRecord.sent.length : 0);
       recCount.style.cssText = "color:#fc9;";
       p.appendChild(recCount);
       for (var ri = 0; ri < rec.length; ri++) {
         var r = rec[ri];
+        var lagTxt = (typeof r.lag === "number") ? ("lag=+" + r.lag) : "(no send)";
         var rdiv = document.createElement("div");
-        rdiv.textContent = "t=" + r.tick + "  target=" + r.target + "  troops=" + r.troops;
+        rdiv.textContent = "exec=" + r.exec + "  send=" + r.send + "  " + lagTxt + "  target=" + r.target;
         rdiv.style.cssText = "color:#fc9;";
         p.appendChild(rdiv);
       }
     } else {
       var recEmpty = document.createElement("div");
-      recEmpty.textContent = "(none yet — play an opening and reopen this window; recorder hooks the server-executed attack pool)";
+      recEmpty.textContent = "(none yet — play an opening and reopen this window; recorder pairs engine send ticks with attack-pool executions)";
       recEmpty.style.cssText = "color:#c96;";
       p.appendChild(recEmpty);
     }

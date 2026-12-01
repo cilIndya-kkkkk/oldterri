@@ -10,36 +10,59 @@
    window displays window.__fxOpeningRecord. ES5 (iOS 12). */
 (function () {
   if (typeof window === "undefined") return;
-  window.__fxOpeningRecord = { list: [] };
-  // The attack pool `ae` is created during game setup (after this script runs), and
-  // its `eu` method is assigned once in the pool's constructor. We poll for it via
-  // the window.ae getter (exposed by injection A) and wrap `eu` the first time we
-  // see a pool instance (tracked by reference in `activePool`), so if the pool is
-  // recreated on a new game we re-wrap the new instance. We never re-wrap our own
-  // wrapper on the same instance. Calls the original, so attacks still resolve.
+  // exec-list holds paired (send, exec) attack executions; sent-list records every
+  // engine send tick (tick<500) so a missing exec is not silently dropped.
+  window.__fxOpeningRecord = { list: [], sent: [] };
+  // Send hook: the engine's `attack` is assigned by injection A during game init.
+  // We poll and re-wrap whenever the current `attack` differs from the wrapper we
+  // installed (`activeAttack`), so we never wrap our own wrapper and we pick up a
+  // fresh assignment. Each send pushes the current tick to the pending queue.
+  // Exec hook: the attack pool `ae` (created during game setup) and its `eu` method
+  // (assigned once in the pool constructor). We poll via the window.ae getter and
+  // wrap `eu` the first time we see a pool instance (`activePool`), re-wrapping if
+  // the pool is recreated. When the player's attack executes we pair it with the
+  // oldest pending send and record exec/send/lag. Calls the originals.
+  var activeAttack = null;
   var activePool = null;
-  (function wrapPool() {
+  var pendingSends = [];
+  (function wrap() {
     try {
+      var oa = window.__fx && window.__fx.openingAutomation;
+      var atk = oa && typeof oa.attack === "function" ? oa.attack : null;
+      if (atk && atk !== activeAttack) {
+        var origAtk = atk;
+        activeAttack = function () {
+          var t = window.__fxTick;
+          if (typeof t === "number" && t < 500) {
+            try { pendingSends.push(t); window.__fxOpeningRecord.sent.push(t); } catch (e) {}
+          }
+          return origAtk.apply(this, arguments);
+        };
+        oa.attack = activeAttack;
+      }
       var pool = window.ae;
       if (pool && typeof pool.eu === "function" && pool !== activePool) {
-        var orig = pool.eu;
+        var origEu = pool.eu;
         activePool = pool;
         pool.eu = function () {
           try {
             var pid = window.aE && window.aE.fV;
             var t = window.__fxTick;
             if (arguments[0] === pid && typeof t === "number" && t < 500) {
+              var sendT = pendingSends.length ? pendingSends.shift() : null;
               window.__fxOpeningRecord.list.push({
-                tick: t,
+                exec: t,
+                send: sendT,
+                lag: (typeof sendT === "number") ? (t - sendT) : null,
                 target: arguments[2],
                 troops: arguments[1]
               });
             }
           } catch (e) {}
-          return orig.apply(this, arguments);
+          return origEu.apply(this, arguments);
         };
       }
     } catch (e) {}
-    setTimeout(wrapPool, 300);
+    setTimeout(wrap, 300);
   })();
 })();
