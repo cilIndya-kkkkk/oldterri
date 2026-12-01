@@ -125,12 +125,17 @@
     }
 
     // Actual recorded opening attacks (diagnostic reference for offset calibration).
+    // Always rendered so the recorder's state is visible; shows a note when empty.
     var rec = window.__fxOpeningRecord && window.__fxOpeningRecord.list;
+    var recHead = document.createElement("div");
+    recHead.textContent = "Actual attacks (recorded):";
+    recHead.style.cssText = "font-weight:bold;margin:10px 0 2px;color:#fc9;";
+    p.appendChild(recHead);
     if (rec && rec.length) {
-      var recHead = document.createElement("div");
-      recHead.textContent = "Actual attacks (recorded):";
-      recHead.style.cssText = "font-weight:bold;margin:10px 0 2px;color:#fc9;";
-      p.appendChild(recHead);
+      var recCount = document.createElement("div");
+      recCount.textContent = "recorded " + rec.length + " (first 5 cycles, tick<500)";
+      recCount.style.cssText = "color:#fc9;";
+      p.appendChild(recCount);
       for (var ri = 0; ri < rec.length; ri++) {
         var r = rec[ri];
         var rdiv = document.createElement("div");
@@ -138,6 +143,11 @@
         rdiv.style.cssText = "color:#fc9;";
         p.appendChild(rdiv);
       }
+    } else {
+      var recEmpty = document.createElement("div");
+      recEmpty.textContent = "(none yet — play an opening and reopen this window; recorder only wraps engine free-land attacks)";
+      recEmpty.style.cssText = "color:#c96;";
+      p.appendChild(recEmpty);
     }
 
     var applyBtn = document.createElement("button");
