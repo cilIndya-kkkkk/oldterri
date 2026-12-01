@@ -133,19 +133,19 @@
     p.appendChild(recHead);
     if (rec && rec.length) {
       var recCount = document.createElement("div");
-      recCount.textContent = "recorded " + rec.length + " (first 5 cycles, tick<500)";
+      recCount.textContent = "recorded " + rec.length + " (server-executed attacks, first 5 cycles, tick<500)";
       recCount.style.cssText = "color:#fc9;";
       p.appendChild(recCount);
       for (var ri = 0; ri < rec.length; ri++) {
         var r = rec[ri];
         var rdiv = document.createElement("div");
-        rdiv.textContent = "t=" + r.tick + "  p=" + (Math.round(r.percent * 10) / 10) + "%";
+        rdiv.textContent = "t=" + r.tick + "  target=" + r.target + "  troops=" + r.troops;
         rdiv.style.cssText = "color:#fc9;";
         p.appendChild(rdiv);
       }
     } else {
       var recEmpty = document.createElement("div");
-      recEmpty.textContent = "(none yet — play an opening and reopen this window; recorder only wraps engine free-land attacks)";
+      recEmpty.textContent = "(none yet — play an opening and reopen this window; recorder hooks the server-executed attack pool)";
       recEmpty.style.cssText = "color:#c96;";
       p.appendChild(recEmpty);
     }

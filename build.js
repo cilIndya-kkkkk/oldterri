@@ -94,7 +94,7 @@ const extraFeaturesBundle = defaultStrategyData + offsetControlBundle + imagePic
 const testOnlyBundle = isTest ? openingRecorderBundle : "";
 
 const windowAEGetter =
-  `if(typeof Object.defineProperty==="function"){try{Object.defineProperty(window,"aE",{get:function(){return typeof aE!=="undefined"?aE:null;},configurable:true});Object.defineProperty(window,"ah",{get:function(){return typeof ah!=="undefined"?ah:null;},configurable:true});}catch(__ge){}}`;
+  `if(typeof Object.defineProperty==="function"){try{Object.defineProperty(window,"aE",{get:function(){return typeof aE!=="undefined"?aE:null;},configurable:true});Object.defineProperty(window,"ah",{get:function(){return typeof ah!=="undefined"?ah:null;},configurable:true});Object.defineProperty(window,"ae",{get:function(){return typeof ae!=="undefined"?ae:null;},configurable:true});}catch(__ge){}}`;
 
 // Diagnostic tracer for the native 16-box captcha. No-op unless ?debug=1, so it
 // costs nothing during normal play (and new devices stay quiet). Each point logs

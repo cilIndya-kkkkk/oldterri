@@ -1,39 +1,45 @@
-/* Records the ACTUAL opening attack ticks. Test-only (injected only in the /test
-   build until confirmed). The old device lags, so the real send tick differs from
-   the strategy's intended one; this records (tick, percent) for each attack that
-   actually fires during the first 5 cycles (tick < 500), so the user can calibrate
-   the per-attack offsets. The offsetControl.js window displays window.__fxOpeningRecord.
-   ES5 (iOS 12). */
+/* Records the ACTUAL opening attack EXECUTION ticks. Test-only (injected only in
+   the /test build until confirmed). The old device lags, so the tick the server
+   actually executes an attack differs from the strategy's intended one AND from
+   the tick the client sends it. The pool method `ae.eu(player, troops, target)` is
+   the single place a new attack entry is created / reinforced when the SERVER's
+   state applies (the client's sendAttack `bB.iD.iK` only sends the command and
+   does not touch the pool), so it fires at the moment the troops actually begin
+   attacking the target. We record that tick for the user's player (aE.fV) during
+   the opening (tick < 500) to calibrate the per-attack offsets. The offsetControl.js
+   window displays window.__fxOpeningRecord. ES5 (iOS 12). */
 (function () {
   if (typeof window === "undefined") return;
   window.__fxOpeningRecord = { list: [] };
-  // The engine's `attack` starts as an empty stub and the real implementation is
-  // assigned later by injection A (`__fx.openingAutomation.attack = () => attackFreeLand()`)
-  // during game init. A one-shot wrap would only catch the stub. So we poll and
-  // re-wrap whenever the current `attack` differs from the wrapper we installed
-  // (tracked by reference in `active`). `active` compares against the function we
-  // put in place, so once injection A swaps in the real method we pick it up, and
-  // we never re-wrap our own wrapper. Calls the original, so attacks still fire.
-  var active = null;
-  (function wrapAttack() {
+  // The attack pool `ae` is created during game setup (after this script runs), and
+  // its `eu` method is assigned once in the pool's constructor. We poll for it via
+  // the window.ae getter (exposed by injection A) and wrap `eu` the first time we
+  // see a pool instance (tracked by reference in `activePool`), so if the pool is
+  // recreated on a new game we re-wrap the new instance. We never re-wrap our own
+  // wrapper on the same instance. Calls the original, so attacks still resolve.
+  var activePool = null;
+  (function wrapPool() {
     try {
-      var oa = window.__fx && window.__fx.openingAutomation;
-      var cur = oa && typeof oa.attack === "function" ? oa.attack : null;
-      if (cur && cur !== active) {
-        var orig = cur;
-        var wrapper = function () {
-          var t = window.__fxTick;
-          var p = 0;
-          try { p = window.__fx.keybindFunctions.getAttackPercentage() || 0; } catch (e) {}
-          if (typeof t === "number" && t < 500) {
-            try { window.__fxOpeningRecord.list.push({ tick: t, percent: p }); } catch (e) {}
-          }
+      var pool = window.ae;
+      if (pool && typeof pool.eu === "function" && pool !== activePool) {
+        var orig = pool.eu;
+        activePool = pool;
+        pool.eu = function () {
+          try {
+            var pid = window.aE && window.aE.fV;
+            var t = window.__fxTick;
+            if (arguments[0] === pid && typeof t === "number" && t < 500) {
+              window.__fxOpeningRecord.list.push({
+                tick: t,
+                target: arguments[2],
+                troops: arguments[1]
+              });
+            }
+          } catch (e) {}
           return orig.apply(this, arguments);
         };
-        active = wrapper;
-        oa.attack = wrapper;
       }
     } catch (e) {}
-    setTimeout(wrapAttack, 500);
+    setTimeout(wrapPool, 300);
   })();
 })();
