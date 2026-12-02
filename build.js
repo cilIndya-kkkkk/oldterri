@@ -31,6 +31,7 @@ const hideToggleBundle = fs.readFileSync(path.join(__dirname, 'automation', 'ful
 const offsetControlBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'offsetControl.js'), 'utf8');
 const imagePickerBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'imagePicker.js'), 'utf8');
 const openingRecorderBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'openingRecorder.js'), 'utf8');
+const replayTickBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'replayTick.js'), 'utf8');
 
 // Researched opening strategies from ~/ttresearch/opening/data/best/*.json.
 // Their `attacks` are arrays [cycle, exactTick, percent]; the engine needs
@@ -91,7 +92,7 @@ const defaultStrategyData = 'window.__fxDefaultStrategy=' + JSON.stringify({
 // the old device and shipped to the stable build (always included).
 const extraFeaturesBundle = defaultStrategyData + offsetControlBundle + imagePickerBundle;
 // In-development features still awaiting device confirmation go here (test-only).
-const testOnlyBundle = isTest ? openingRecorderBundle : "";
+const testOnlyBundle = isTest ? openingRecorderBundle + replayTickBundle : "";
 
 const windowAEGetter =
   `if(typeof Object.defineProperty==="function"){try{Object.defineProperty(window,"aE",{get:function(){return typeof aE!=="undefined"?aE:null;},configurable:true});Object.defineProperty(window,"ah",{get:function(){return typeof ah!=="undefined"?ah:null;},configurable:true});Object.defineProperty(window,"ae",{get:function(){return typeof ae!=="undefined"?ae:null;},configurable:true});}catch(__ge){}}`;
