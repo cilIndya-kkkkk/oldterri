@@ -32,6 +32,9 @@ const offsetControlBundle = fs.readFileSync(path.join(__dirname, 'automation', '
 const imagePickerBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'imagePicker.js'), 'utf8');
 const openingRecorderBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'openingRecorder.js'), 'utf8');
 const tickDisplayBundle = fs.readFileSync(path.join(__dirname, 'automation', 'full', 'tickDisplay.js'), 'utf8');
+// Test-only perf overrides for the three heavy bot-target finders (stable uses
+// the original injectionA implementations unchanged).
+const optimizeBundle = isTest ? fs.readFileSync(path.join(__dirname, 'automation', 'full', 'optimize.js'), 'utf8') : "";
 
 // Researched opening strategies from ~/ttresearch/opening/data/best/*.json.
 // Their `attacks` are arrays [cycle, exactTick, percent]; the engine needs
@@ -90,9 +93,10 @@ const defaultStrategyData = 'window.__fxDefaultStrategy=' + JSON.stringify({
 
 // The per-attack offset feature + hakula custom-image picker. Confirmed working on
 // the old device and shipped to the stable build (always included).
-const extraFeaturesBundle = defaultStrategyData + offsetControlBundle + imagePickerBundle + tickDisplayBundle;
-// In-development features still awaiting device confirmation go here (test-only).
-const testOnlyBundle = isTest ? openingRecorderBundle : "";
+const extraFeaturesBundle = defaultStrategyData + offsetControlBundle + imagePickerBundle + tickDisplayBundle + openingRecorderBundle;
+// No feature bundles are test-only any more: all confirmed features are in stable.
+// iOS 12 perf overrides are injected separately (isTest-gated) at the injection-A site.
+const testOnlyBundle = "";
 
 const windowAEGetter =
   `if(typeof Object.defineProperty==="function"){try{Object.defineProperty(window,"aE",{get:function(){return typeof aE!=="undefined"?aE:null;},configurable:true});Object.defineProperty(window,"ah",{get:function(){return typeof ah!=="undefined"?ah:null;},configurable:true});Object.defineProperty(window,"ae",{get:function(){return typeof ae!=="undefined"?ae:null;},configurable:true});}catch(__ge){}}`;
@@ -175,7 +179,7 @@ const patches = [
   // Inject the in-game automation bindings at the start of `function dN` (the
   // mouse/input action manager constructor), exposing the game internals. The
   // window.aE getter lets the engine's getVar("gameState") work (IIFE not stripped).
-  ['function dN(){var hq=0;var hr=0;', 'function dN(){' + windowAEGetter + injectionA + 'var hq=0;var hr=0;'],
+  ['function dN(){var hq=0;var hr=0;', 'function dN(){' + windowAEGetter + injectionA + optimizeBundle + 'var hq=0;var hr=0;'],
   // Drive the engine each game tick by hooking the tick counter increment.
   ['this.eq=function(){this.a4N.an9++;',
    'this.eq=function(){this.a4N.an9++;window.__fxTick=this.a4N.an9;try{__fx.openingAutomation.onTick(this.a4N.an9);__fx.openingAutomation.onTickAutoAttack(this.a4N.an9);}catch(__fxTickError){if(!window.__fxTickError){window.__fxTickError=__fxTickError;console.error("[oldterri] automation tick",__fxTickError);}}'],
@@ -227,13 +231,12 @@ const patches = [
    'oe.style.setProperty("--tile",size+"px");oe.style.position="fixed";oe.style.top="0";oe.style.left="0";oe.style.right="0";oe.style.bottom="0";oe.style.width="100%";oe.style.height="100%";oe.style.zIndex="999999";if(og){og.style.gridTemplateColumns="repeat(4,"+size+"px)";}if(oh){oh.style.width=size+"px";oh.style.height=size+"px";if(oh.parentNode){oh.parentNode.style.width=(4*size)+"px";oh.parentNode.style.height=size+"px";}}for(var __i=0;__i<ok.length;__i++){ok[__i].style.width=size+"px";ok[__i].style.height=size+"px";}var __r=oe.getBoundingClientRect();window.__fxvlog("resize tile="+size+" vp="+window.innerWidth+"x"+window.innerHeight+" rect="+__r.top+","+__r.left+","+__r.width+","+__r.height);};']
 ];
 
-// --- D: spawn-selection spawn-point nametag (test-only, awaiting device check) ---
+// --- D: spawn-selection spawn-point nametag (confirmed on device, in stable) ---
 // The raw game draws each player's spawn marker during spawn selection in `amV`
 // (gated by aE.iB = selectableSpawn). After drawing the marker we render the
 // player's game name (ah.a4x[aC]) below it, simplified to always show every name
 // (no selected-highlight / team tags). ES5, iOS 12 compatible. The patch anchor is
-// unique in the current game; if it stops matching, build fails loudly. This is
-// pushed to `patches` only in test mode so the stable /oldterri build is untouched.
+// unique in the current game; if it stops matching, build fails loudly.
 const spawnNameInjection =
   `if(typeof zE.fillText==="function"){` +
   `zE.save();zE.setTransform(1,0,0,1,0,0);` +
@@ -249,12 +252,10 @@ const spawnNameInjection =
   `}` +
   `zE.restore();}`;
 
-if (isTest) {
-  patches.push([
-    'zE.drawImage(amU[aE.il?bj.fj[aC]:1],0,0);}',
-    'zE.drawImage(amU[aE.il?bj.fj[aC]:1],0,0);' + spawnNameInjection + '}',
-  ]);
-}
+patches.push([
+  'zE.drawImage(amU[aE.il?bj.fj[aC]:1],0,0);}',
+  'zE.drawImage(amU[aE.il?bj.fj[aC]:1],0,0);' + spawnNameInjection + '}',
+]);
 
 fs.mkdirSync(outDir, { recursive: true });
 let out = script;
