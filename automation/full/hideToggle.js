@@ -1,7 +1,8 @@
 /* Hakula round toggle. A small circular button (hakula.png) that hides/shows the
-   Farm/Opening/Inf control block (fxAutoControls) and the Opening setup button
-   (fxOpeningSetupBtn). It does NOT hide itself. Draggable + position persisted
-   (touch events; iOS 12 has no Pointer Events). ES5 (iOS 12). */
+   Farm/Opening/Inf control block (fxAutoControls), the Opening setup button
+   (fxOpeningSetupBtn) and the tick display (fxTickDisplay). It does NOT hide
+   itself. Draggable + position persisted (touch events; iOS 12 has no Pointer
+   Events). ES5 (iOS 12). */
 (function () {
   if (typeof window === "undefined") return;
   var BTN_ID = "fxHideBtn";
@@ -18,6 +19,8 @@
     if (c) list.push(c);
     var o = document.getElementById("fxOpeningSetupBtn");
     if (o) list.push(o);
+    var t = document.getElementById("fxTickDisplay");
+    if (t) list.push(t);
     return list;
   }
   function applyHidden() {
