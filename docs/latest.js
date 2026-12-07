@@ -1724,10 +1724,11 @@ window.__fxvlog=function(msg){if(d&&window.console&&window.console.log){try{wind
   attach();
   setInterval(attach, 500);
 })();
-/* Custom opening strategy + tick offset panel. Injected BEFORE the game IIFE.
-   The toggle button is draggable (touch events; iOS 12 has no Pointer Events)
-   and its position is persisted to localStorage so it can be moved off the
-   game's exit button. The panel opens relative to the button.
+/* Custom opening strategy panel. Injected BEFORE the game IIFE. The base tick
+   offset and per-attack offsets live in the "Offset settings" window instead
+   (__fxOpenOffsetSettings). The toggle button is draggable (touch events; iOS 12
+   has no Pointer Events) and its position is persisted to localStorage so it can
+   be moved off the game's exit button. The panel opens relative to the button.
    ES5 (iOS 12). */
 (function () {
   if (typeof window === "undefined") return;
@@ -1821,13 +1822,6 @@ window.__fxvlog=function(msg){if(d&&window.console&&window.console.log){try{wind
     p.id = PANEL_ID;
     p.style.cssText = "position:fixed;z-index:999999;width:min(85vw,300px);max-height:60vh;overflow:auto;background:rgba(0,0,0,0.85);color:#eee;font:12px sans-serif;padding:8px;border-radius:4px;";
 
-    var offL = document.createElement("div");
-    offL.textContent = "Tick offset (100 ticks/cycle):";
-    var off = document.createElement("input");
-    off.type = "number";
-    off.step = "0.1";
-    off.style.cssText = "width:100%;box-sizing:border-box;margin:2px 0 8px;";
-
     var stratL = document.createElement("div");
     stratL.textContent = "Opening strategy JSON (empty = default):";
     var ta = document.createElement("textarea");
@@ -1860,7 +1854,6 @@ window.__fxvlog=function(msg){if(d&&window.console&&window.console.log){try{wind
         var raw = ta.value.trim();
         if (raw) JSON.parse(raw);
         var st = settings();
-        st.openingAutomationTickOffset = off.value;
         st.openingAutomationStrategy = raw;
         persist();
         try { alert("Opening saved (applies next game)"); } catch (e) {}
@@ -1882,7 +1875,6 @@ window.__fxvlog=function(msg){if(d&&window.console&&window.console.log){try{wind
       if (window.__fxOpenOffsetSettings) window.__fxOpenOffsetSettings();
     };
 
-    p.appendChild(offL); p.appendChild(off);
     p.appendChild(stratL); p.appendChild(ta);
     p.appendChild(presetSel);
     p.appendChild(apply); p.appendChild(offsetBtn); p.appendChild(close);
@@ -1909,9 +1901,7 @@ window.__fxvlog=function(msg){if(d&&window.console&&window.console.log){try{wind
     var p = document.getElementById(PANEL_ID);
     if (!p) return;
     var st = settings();
-    var off = p.querySelector("input[type=number]");
     var ta = p.querySelector("textarea");
-    if (off) off.value = st.openingAutomationTickOffset || "-9.5";
     if (ta) ta.value = st.openingAutomationStrategy || "";
   }
   var wasVisible = false;
@@ -2053,12 +2043,15 @@ window.__fxvlog=function(msg){if(d&&window.console&&window.console.log){try{wind
   attach();
   setInterval(attach, 500);
 })();
-window.__fxDefaultStrategy={"name":"Gbv5 opening","endTick":508,"stopAt":[100,100,100,100,100],"attacks":[{"cycle":1,"keybinds":"","exactTick":7,"percent":20.8008},{"cycle":1,"keybinds":"","exactTick":9.1,"percent":17.8711,"targetLand":144,"targetTroops":799},{"cycle":2,"keybinds":"","exactTick":6.1,"percent":16.5039},{"cycle":2,"keybinds":"","exactTick":7.5,"percent":18.75},{"cycle":2,"keybinds":"","exactTick":8.2,"percent":39.9414},{"cycle":2,"keybinds":"","exactTick":9.6,"percent":24.2188,"targetLand":544,"targetTroops":1043},{"cycle":3,"keybinds":"","exactTick":6.6,"percent":0.0977},{"cycle":3,"keybinds":"","exactTick":7.3,"percent":22.3633},{"cycle":3,"keybinds":"","exactTick":8,"percent":52.7344},{"cycle":3,"keybinds":"","exactTick":9.4,"percent":30.1758,"targetLand":1104,"targetTroops":1650},{"cycle":4,"keybinds":"","exactTick":6.4,"percent":0.0977},{"cycle":4,"keybinds":"","exactTick":7.1,"percent":47.2656},{"cycle":4,"keybinds":"","exactTick":8.5,"percent":36.1328},{"cycle":4,"keybinds":"","exactTick":9.2,"percent":88.3789,"targetLand":2244,"targetTroops":2474},{"cycle":5,"keybinds":"","exactTick":6.2,"percent":28.7109},{"cycle":5,"keybinds":"","exactTick":7.6,"percent":23.9258},{"cycle":5,"keybinds":"","exactTick":8.3,"percent":31.8359},{"cycle":5,"keybinds":"","exactTick":9,"percent":71.7773,"targetLand":3784,"targetTroops":4361}]};/* Per-attack opening offset settings. Test-only (injected only in the /test build).
-   Defines window.__fxOpenOffsetSettings(), opened by the "Offset settings" button
-   in the Opening setup panel. Auto-detects the strategy's attacks grouped by cycle,
-   shows one offset input per attack (negative = advance). Per-attack offset is
-   SEPARATE from the global offset: it defaults to the global, and the engine uses
-   an attack's explicit offset if set, else the global.
+window.__fxDefaultStrategy={"name":"Gbv5 opening","endTick":508,"stopAt":[100,100,100,100,100],"attacks":[{"cycle":1,"keybinds":"","exactTick":7,"percent":20.8008},{"cycle":1,"keybinds":"","exactTick":9.1,"percent":17.8711,"targetLand":144,"targetTroops":799},{"cycle":2,"keybinds":"","exactTick":6.1,"percent":16.5039},{"cycle":2,"keybinds":"","exactTick":7.5,"percent":18.75},{"cycle":2,"keybinds":"","exactTick":8.2,"percent":39.9414},{"cycle":2,"keybinds":"","exactTick":9.6,"percent":24.2188,"targetLand":544,"targetTroops":1043},{"cycle":3,"keybinds":"","exactTick":6.6,"percent":0.0977},{"cycle":3,"keybinds":"","exactTick":7.3,"percent":22.3633},{"cycle":3,"keybinds":"","exactTick":8,"percent":52.7344},{"cycle":3,"keybinds":"","exactTick":9.4,"percent":30.1758,"targetLand":1104,"targetTroops":1650},{"cycle":4,"keybinds":"","exactTick":6.4,"percent":0.0977},{"cycle":4,"keybinds":"","exactTick":7.1,"percent":47.2656},{"cycle":4,"keybinds":"","exactTick":8.5,"percent":36.1328},{"cycle":4,"keybinds":"","exactTick":9.2,"percent":88.3789,"targetLand":2244,"targetTroops":2474},{"cycle":5,"keybinds":"","exactTick":6.2,"percent":28.7109},{"cycle":5,"keybinds":"","exactTick":7.6,"percent":23.9258},{"cycle":5,"keybinds":"","exactTick":8.3,"percent":31.8359},{"cycle":5,"keybinds":"","exactTick":9,"percent":71.7773,"targetLand":3784,"targetTroops":4361}]};/* Per-attack opening offset settings + saved offset patterns. Defines
+   window.__fxOpenOffsetSettings(), opened by the "Offset settings" button in the
+   Opening setup panel. Auto-detects the strategy's attacks grouped by cycle,
+   shows one offset input per attack (negative = advance) and the base/global
+   tick offset. Patterns let the user save several offset sets (base + per-attack)
+   under names and switch between them for different situations.
+
+   Per-attack offset is SEPARATE from the global offset: it defaults to the global,
+   and the engine uses an attack's explicit offset if set, else the global.
 
    Migration: when the global offset changes, attacks whose stored offset equals the
    OLD global are updated to the NEW global (so ones "following the global" track it).
@@ -2082,6 +2075,16 @@ window.__fxDefaultStrategy={"name":"Gbv5 opening","endTick":508,"stopAt":[100,10
   function globalOffset() {
     var v = Number(settings().openingAutomationTickOffset);
     return isFinite(v) ? v : 0;
+  }
+  function loadPatterns() {
+    try {
+      var raw = settings().openingOffsetPatterns;
+      return (raw && raw.trim()) ? (JSON.parse(raw) || {}) : {};
+    } catch (e) { return {}; }
+  }
+  function savePatterns(pats) {
+    settings().openingOffsetPatterns = JSON.stringify(pats);
+    persist();
   }
   // The strategy to show: the user's custom one if set, else the default (Gbv5).
   function getBaseStrategy() {
@@ -2133,10 +2136,70 @@ window.__fxDefaultStrategy={"name":"Gbv5 opening","endTick":508,"stopAt":[100,10
     p.id = PANEL_ID;
     p.style.cssText = "position:fixed;top:8%;left:8%;width:84%;max-height:80%;overflow:auto;z-index:999999;background:rgba(0,0,0,0.92);color:#eee;font:12px sans-serif;padding:8px;border-radius:4px;";
     var title = document.createElement("div");
-    title.textContent = "Per-attack offsets (negative = advance). Global = " + newGlobal;
+    title.textContent = "Opening offset patterns (negative = advance)";
     title.style.cssText = "font-weight:bold;margin-bottom:4px;color:#9cf;";
     p.appendChild(title);
 
+    // --- Base / global offset (the basic amount) ---
+    var glRow = document.createElement("div");
+    glRow.style.cssText = "display:flex;align-items:center;gap:6px;margin:6px 0;";
+    var glL = document.createElement("span");
+    glL.textContent = "Base tick offset (per cycle):";
+    var globalInp = document.createElement("input");
+    globalInp.type = "number";
+    globalInp.step = "0.1";
+    globalInp.value = newGlobal;
+    globalInp.style.cssText = "width:72px;box-sizing:border-box;";
+    glRow.appendChild(glL);
+    glRow.appendChild(globalInp);
+    p.appendChild(glRow);
+
+    // --- Saved patterns ---
+    var patL = document.createElement("div");
+    patL.textContent = "Saved offset patterns:";
+    patL.style.cssText = "font-weight:bold;margin-top:8px;color:#9cf;";
+    p.appendChild(patL);
+    var patternSel = document.createElement("select");
+    patternSel.style.cssText = "width:100%;box-sizing:border-box;margin:2px 0;";
+    var nameInp = document.createElement("input");
+    nameInp.type = "text";
+    nameInp.placeholder = "pattern name";
+    nameInp.style.cssText = "width:100%;box-sizing:border-box;margin:2px 0;";
+    function refreshPatternSel() {
+      var pats = loadPatterns();
+      while (patternSel.firstChild) patternSel.removeChild(patternSel.firstChild);
+      var ph = document.createElement("option");
+      ph.value = "";
+      ph.textContent = "-- current settings --";
+      patternSel.appendChild(ph);
+      for (var k in pats) {
+        var o = document.createElement("option");
+        o.value = k;
+        o.textContent = k;
+        patternSel.appendChild(o);
+      }
+    }
+    refreshPatternSel();
+    p.appendChild(patternSel);
+    p.appendChild(nameInp);
+
+    var patBtns = document.createElement("div");
+    patBtns.style.cssText = "margin:2px 0 6px;";
+    var loadBtn = document.createElement("button");
+    loadBtn.textContent = "Load";
+    loadBtn.style.cssText = "margin-right:4px;padding:3px 8px;";
+    var saveBtn = document.createElement("button");
+    saveBtn.textContent = "Save as";
+    saveBtn.style.cssText = "margin-right:4px;padding:3px 8px;";
+    var delBtn = document.createElement("button");
+    delBtn.textContent = "Delete";
+    delBtn.style.cssText = "padding:3px 8px;";
+    patBtns.appendChild(loadBtn);
+    patBtns.appendChild(saveBtn);
+    patBtns.appendChild(delBtn);
+    p.appendChild(patBtns);
+
+    // --- Per-attack offsets ---
     var inputs = [];
     if (base && base.attacks && base.attacks.length) {
       var byCycle = {};
@@ -2178,6 +2241,45 @@ window.__fxDefaultStrategy={"name":"Gbv5 opening","endTick":508,"stopAt":[100,10
       none.textContent = "(no attacks in strategy)";
       p.appendChild(none);
     }
+
+    function currentOffsets() {
+      var arr = [];
+      for (var i = 0; i < inputs.length; i++) arr.push(Number(inputs[i].value) || 0);
+      return arr;
+    }
+    function applyOffsetsToInputs(global, offsets) {
+      globalInp.value = global;
+      for (var i = 0; i < inputs.length; i++) {
+        inputs[i].value = (i < offsets.length) ? offsets[i] : global;
+      }
+    }
+
+    loadBtn.onclick = function () {
+      var name = patternSel.value;
+      var pats = loadPatterns();
+      if (!name || !pats[name]) { try { alert("Choose a saved pattern first"); } catch (e) {} return; }
+      applyOffsetsToInputs(Number(pats[name].global) || 0, pats[name].offsets || []);
+      try { alert("Loaded '" + name + "' — press Apply to activate"); } catch (e) {}
+    };
+    saveBtn.onclick = function () {
+      var name = nameInp.value.replace(/^\s+|\s+$/g, "");
+      if (!name) { try { alert("Enter a pattern name"); } catch (e) {} return; }
+      var pats = loadPatterns();
+      pats[name] = { global: Number(globalInp.value) || 0, offsets: currentOffsets() };
+      savePatterns(pats);
+      refreshPatternSel();
+      patternSel.value = name;
+      try { alert("Saved pattern '" + name + "'"); } catch (e) {}
+    };
+    delBtn.onclick = function () {
+      var name = patternSel.value;
+      if (!name) { try { alert("Choose a pattern to delete"); } catch (e) {} return; }
+      var pats = loadPatterns();
+      delete pats[name];
+      savePatterns(pats);
+      refreshPatternSel();
+      nameInp.value = "";
+    };
 
     // Actual recorded opening attacks (diagnostic reference for offset calibration).
     // Always rendered so the recorder's state is visible; shows a note when empty.
@@ -2223,7 +2325,8 @@ window.__fxDefaultStrategy={"name":"Gbv5 opening","endTick":508,"stopAt":[100,10
       } else {
         settings().openingAutomationStrategy = JSON.stringify(base);
       }
-      settings().openingOffsetsGlobal = globalOffset();
+      settings().openingAutomationTickOffset = Number(globalInp.value) || 0;
+      settings().openingOffsetsGlobal = Number(globalInp.value) || 0;
       persist();
       try { alert("Offsets applied (applies next game)"); } catch (e) {}
       removePanel(p);

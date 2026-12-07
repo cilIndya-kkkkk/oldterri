@@ -1,7 +1,8 @@
-/* Custom opening strategy + tick offset panel. Injected BEFORE the game IIFE.
-   The toggle button is draggable (touch events; iOS 12 has no Pointer Events)
-   and its position is persisted to localStorage so it can be moved off the
-   game's exit button. The panel opens relative to the button.
+/* Custom opening strategy panel. Injected BEFORE the game IIFE. The base tick
+   offset and per-attack offsets live in the "Offset settings" window instead
+   (__fxOpenOffsetSettings). The toggle button is draggable (touch events; iOS 12
+   has no Pointer Events) and its position is persisted to localStorage so it can
+   be moved off the game's exit button. The panel opens relative to the button.
    ES5 (iOS 12). */
 (function () {
   if (typeof window === "undefined") return;
@@ -95,13 +96,6 @@
     p.id = PANEL_ID;
     p.style.cssText = "position:fixed;z-index:999999;width:min(85vw,300px);max-height:60vh;overflow:auto;background:rgba(0,0,0,0.85);color:#eee;font:12px sans-serif;padding:8px;border-radius:4px;";
 
-    var offL = document.createElement("div");
-    offL.textContent = "Tick offset (100 ticks/cycle):";
-    var off = document.createElement("input");
-    off.type = "number";
-    off.step = "0.1";
-    off.style.cssText = "width:100%;box-sizing:border-box;margin:2px 0 8px;";
-
     var stratL = document.createElement("div");
     stratL.textContent = "Opening strategy JSON (empty = default):";
     var ta = document.createElement("textarea");
@@ -134,7 +128,6 @@
         var raw = ta.value.trim();
         if (raw) JSON.parse(raw);
         var st = settings();
-        st.openingAutomationTickOffset = off.value;
         st.openingAutomationStrategy = raw;
         persist();
         try { alert("Opening saved (applies next game)"); } catch (e) {}
@@ -156,7 +149,6 @@
       if (window.__fxOpenOffsetSettings) window.__fxOpenOffsetSettings();
     };
 
-    p.appendChild(offL); p.appendChild(off);
     p.appendChild(stratL); p.appendChild(ta);
     p.appendChild(presetSel);
     p.appendChild(apply); p.appendChild(offsetBtn); p.appendChild(close);
@@ -183,9 +175,7 @@
     var p = document.getElementById(PANEL_ID);
     if (!p) return;
     var st = settings();
-    var off = p.querySelector("input[type=number]");
     var ta = p.querySelector("textarea");
-    if (off) off.value = st.openingAutomationTickOffset || "-9.5";
     if (ta) ta.value = st.openingAutomationStrategy || "";
   }
   var wasVisible = false;
