@@ -115,18 +115,18 @@ const verifyLog =
 // Fail the build loudly instead.
 const rawChecks = [
   ['bB.iD.iK', 'GameCommandSender.sendAttack'],
-  ['bB.iD.s2', 'GameCommandSender.sendSupport'],
-  ['bB.iD.sI', 'GameCommandSender.cancelAttack'],
+  ['bB.iD.s9', 'GameCommandSender.sendSupport'],
+  ['bB.iD.sP', 'GameCommandSender.cancelAttack'],
   ['bD.h7.jQ', 'SupportMath.supportAmount'],
-  ['bD.h7.sT', 'SupportMath.supportCalc'],
-  ['bF.a6M', 'UI controller.setHidden'],
-  ['aE.a48', 'gameState'],
+  ['bD.h7.sa', 'SupportMath.supportCalc'],
+  ['bF.a6y', 'UI controller.setHidden'],
+  ['aE.a4k', 'gameState'],
   ['aE.fV', 'playerId'],
   ['ah.hn', 'playerBalances'],
   ['ah.hZ', 'playerTerritories'],
   ['aE.hu', 'gIsReplay'],
   ['function dN(){var hq=0;var hr=0;', 'injection-A anchor (dN)'],
-  ['this.eq=function(){this.a4N.an9++;', 'injection-B anchor (tick hook)'],
+  ['this.eq=function(){this.a4z.ann++;', 'injection-B anchor (tick hook)'],
 ];
 for (const [pat, name] of rawChecks) {
   if (!script.includes(pat))
@@ -181,8 +181,8 @@ const patches = [
   // window.aE getter lets the engine's getVar("gameState") work (IIFE not stripped).
   ['function dN(){var hq=0;var hr=0;', 'function dN(){' + windowAEGetter + injectionA + optimizeBundle + 'var hq=0;var hr=0;'],
   // Drive the engine each game tick by hooking the tick counter increment.
-  ['this.eq=function(){this.a4N.an9++;',
-   'this.eq=function(){this.a4N.an9++;window.__fxTick=this.a4N.an9;try{__fx.openingAutomation.onTick(this.a4N.an9);__fx.openingAutomation.onTickAutoAttack(this.a4N.an9);}catch(__fxTickError){if(!window.__fxTickError){window.__fxTickError=__fxTickError;console.error("[oldterri] automation tick",__fxTickError);}}'],
+  ['this.eq=function(){this.a4z.ann++;',
+   'this.eq=function(){this.a4z.ann++;window.__fxTick=this.a4z.ann;try{__fx.openingAutomation.onTick(this.a4z.ann);__fx.openingAutomation.onTickAutoAttack(this.a4z.ann);}catch(__fxTickError){if(!window.__fxTickError){window.__fxTickError=__fxTickError;console.error("[oldterri] automation tick",__fxTickError);}}'],
   // The original game uses "interaction-only", which only issues a challenge
   // on user interaction. "execute" makes Cloudflare solve in the background.
   ['appearance:"interaction-only"', 'appearance:"execute"'],
@@ -219,8 +219,8 @@ const patches = [
    'this.eu=function(ev){window.__fxvlog("ef.eu: challenge payload id="+ev.id+" colors="+ev.colors.length+" exLen="+ev.ex.length);eo=ev;};'],
   ['this.show=function(){if(!eo){return false;}if(bi.el<ep){return false;}ep=bi.el+60*1000;(new ew()).show(eo.ex,eo.colors,eo.id);eo=null;return true;};',
    'this.show=function(){window.__fxvlog("ef.show called (hasPayload="+!!eo+" cooldownLeft="+Math.floor(ep-bi.el)+")");if(!eo){return false;}if(bi.el<ep){return false;}ep=bi.el+60*1000;window.__fxvlog("ef.show: opening message popup");(new ew()).show(eo.ex,eo.colors,eo.id);eo=null;return true;};'],
-  ['bx.show(adK,ou,od,pow);',
-   'window.__fxvlog("aco: captcha packet received (17 images, od="+od+")");bx.show(adK,ou,od,pow);'],
+   ['bx.show(ady,ou,od,pow);',
+    'window.__fxvlog("aco: captcha packet received (17 images, od="+od+")");bx.show(ady,ou,od,pow);'],
   ['this.show=function(ot,ou,od,pow){this.od=od;this.pow=pow;om=ou;if(!oe){ov();}',
    'this.show=function(ot,ou,od,pow){window.__fxvlog("dp.show: received "+ot.length+" images");this.od=od;this.pow=pow;om=ou;if(!oe){ov();}'],
   ['function ov(){op=document.activeElement;oe=oz(S[0],document.body,"captcha-overlay");',
@@ -234,27 +234,27 @@ const patches = [
 // --- D: spawn-selection spawn-point nametag (confirmed on device, in stable) ---
 // The raw game draws each player's spawn marker during spawn selection in `amV`
 // (gated by aE.iB = selectableSpawn). After drawing the marker we render the
-// player's game name (ah.a4x[aC]) below it, simplified to always show every name
+// player's game name (ah.a5Z[aC]) below it, simplified to always show every name
 // (no selected-highlight / team tags). ES5, iOS 12 compatible. The patch anchor is
 // unique in the current game; if it stops matching, build fails loudly.
 const spawnNameInjection =
-  `if(typeof zE.fillText==="function"){` +
-  `zE.save();zE.setTransform(1,0,0,1,0,0);` +
+  `if(typeof zr.fillText==="function"){` +
+  `zr.save();zr.setTransform(1,0,0,1,0,0);` +
   `var __spZ=j3*11;if(__spZ<10){__spZ=10;}` +
-  `zE.font=__spZ+"px Trebuchet MS, Arial, sans-serif";` +
-  `zE.textAlign="center";zE.textBaseline="top";` +
-  `zE.lineWidth=3;zE.strokeStyle="rgba(0,0,0,0.9)";` +
-  `zE.fillStyle="#ffffff";` +
-  `var __spN=typeof ah!=="undefined"&&ah&&ah.a4x?ah.a4x[aC]:null;` +
+  `zr.font=__spZ+"px Trebuchet MS, Arial, sans-serif";` +
+  `zr.textAlign="center";zr.textBaseline="top";` +
+  `zr.lineWidth=3;zr.strokeStyle="rgba(0,0,0,0.9)";` +
+  `zr.fillStyle="#ffffff";` +
+  `var __spN=typeof ah!=="undefined"&&ah&&ah.a5Z?ah.a5Z[aC]:null;` +
   `if(__spN){var __spL=__spN.length>18?__spN.slice(0,18)+"…":__spN;` +
-  `zE.strokeText(__spL,fs+hK/2,fu+hK+2);` +
-  `zE.fillText(__spL,fs+hK/2,fu+hK+2);` +
+  `zr.strokeText(__spL,fs+hK/2,fu+hK+2);` +
+  `zr.fillText(__spL,fs+hK/2,fu+hK+2);` +
   `}` +
-  `zE.restore();}`;
+  `zr.restore();}`;
 
 patches.push([
-  'zE.drawImage(amU[aE.il?bj.fj[aC]:1],0,0);}',
-  'zE.drawImage(amU[aE.il?bj.fj[aC]:1],0,0);' + spawnNameInjection + '}',
+  'zr.drawImage(an8[aE.il?bj.fj[aC]:1],0,0);}',
+  'zr.drawImage(an8[aE.il?bj.fj[aC]:1],0,0);' + spawnNameInjection + '}',
 ]);
 
 fs.mkdirSync(outDir, { recursive: true });

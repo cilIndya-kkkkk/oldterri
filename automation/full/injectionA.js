@@ -7,7 +7,7 @@ __fx.gameUi = __fx.gameUi || {
     var hidden = Boolean(value);
     var controller = typeof bF !== "undefined" ? bF : null;
     try {
-      if (controller && typeof controller.a6M === "function") controller.a6M(hidden);
+      if (controller && typeof controller.a6y === "function") controller.a6y(hidden);
     } catch (_error) {
     }
     var game = typeof aE !== "undefined" ? aE : null;
@@ -62,7 +62,7 @@ __fx.openingAutomation.findBorderBotAttackTarget = () => {
   var offsets = __fxAd == null ? void 0 : __fxAd.fn;
   if (!offsets || typeof __fxAd.hL !== "function" || typeof __fxAd.fd !== "function") return -1;
   var humans = aE.l9;
-  var maxPlayers = aE.a19 || 512;
+  var maxPlayers = aE.a1m || 512;
   var recentTargets = __fx.openingAutomation.autoAttackRecentTargets;
   var lastTick = __fx.openingAutomation.lastTick;
   var seen = /* @__PURE__ */ new Set();
@@ -96,7 +96,7 @@ __fx.openingAutomation.findV20ReserveBotAttackTarget = (tick, attackPercent) => 
   var offsets = __fxAd == null ? void 0 : __fxAd.fn;
   if (!offsets || typeof __fxAd.hL !== "function" || typeof __fxAd.fd !== "function") return -1;
   var humans = Number(aE.l9);
-  var maxPlayers = aE.a19 || 512;
+  var maxPlayers = aE.a1m || 512;
   if (!isFinite(humans) || humans < 1) return -1;
   var ownTroops = ah.hn[player] || 0;
   var ownLand = ah.hZ[player] || 0;
@@ -205,7 +205,7 @@ __fx.openingAutomation.attackPlayer = (target) => {
   var _a, _b;
   if (aE.hu) return false;
   var humans = Number(aE.l9);
-  var maxPlayers = aE.a19 || 512;
+  var maxPlayers = aE.a1m || 512;
   if (!isFinite(humans) || humans < 1) return false;
   if (target < __fxTargetStart(humans) || target >= maxPlayers) return false;
   var targetLand = ah.hZ[target];
@@ -227,7 +227,7 @@ var __fxCanSupportTarget = (target) => {
   if (!aE.il) return false;
   var player = aE.fV;
   target = Number(target);
-  var maxPlayers = aE.a19 || 512;
+  var maxPlayers = aE.a1m || 512;
   if (!isFinite(target) || target < 0 || target >= maxPlayers || target === player) return false;
   if ((ah.hZ[target] || 0) <= 0) return false;
   if (typeof bw === "undefined" || typeof bw.fe !== "function") return false;
@@ -238,11 +238,11 @@ __fx.openingAutomation.getMaxSupportPercent = (target) => {
   if (!__fxCanSupportTarget(target)) return 0;
   var player = aE.fV;
   var support = bD.h7;
-  if (!support || typeof support.jQ !== "function" || typeof support.sT !== "function") return 0;
+  if (!support || typeof support.jQ !== "function" || typeof support.sa !== "function") return 0;
   var best = -1;
   for (var sliderValue = 0; sliderValue < 1024; sliderValue++) {
     var amount = support.jQ(player, sliderValue);
-    if (support.sT(player, amount, Number(target))) best = sliderValue;
+    if (support.sa(player, amount, Number(target))) best = sliderValue;
   }
   return best < 0 ? 0 : (best + 1) / 1024;
 };
@@ -253,8 +253,8 @@ __fx.openingAutomation.sendSupport = (target, percent) => {
   if (!isFinite(percent)) percent = 0.1;
   percent = Math.max(0, Math.min(1, percent));
   var sliderValue = Math.max(0, Math.min(1023, Math.round(percent * 1024 - 1)));
-  if (typeof bB !== "undefined" && bB.iD && typeof bB.iD.s2 === "function") {
-    bB.iD.s2(sliderValue, target);
+  if (typeof bB !== "undefined" && bB.iD && typeof bB.iD.s9 === "function") {
+    bB.iD.s9(sliderValue, target);
     return true;
   }
   return false;
@@ -263,7 +263,7 @@ __fx.openingAutomation.canAttackTarget = (target) => {
   if (aE.hu) return false;
   target = Number(target);
   var player = aE.fV;
-  var maxPlayers = aE.a19 || 512;
+  var maxPlayers = aE.a1m || 512;
   if (!isFinite(target) || target < 0 || target >= maxPlayers || target === player) return false;
   if ((ah.hZ[target] || 0) <= 0) return false;
   return __fxCanAttack(player, target);
@@ -319,9 +319,9 @@ __fx.botMap.launchShipAt = function(clientX, clientY, percent) {
 };
 __fx.openingAutomation.cancelPlayerAttack = (target) => {
   if (aE.hu) return false;
-  if (target < 0 || target >= aE.a19) return false;
-  if (typeof bB !== "undefined" && bB.iD && typeof bB.iD.sI === "function") {
-    bB.iD.sI(target);
+  if (target < 0 || target >= aE.a1m) return false;
+  if (typeof bB !== "undefined" && bB.iD && typeof bB.iD.sP === "function") {
+    bB.iD.sP(target);
     return true;
   }
   return false;
@@ -329,8 +329,8 @@ __fx.openingAutomation.cancelPlayerAttack = (target) => {
 __fx.openingAutomation.cancelFreeLandAttack = () => {
   if (aE.hu) return false;
   var freeLandTarget = 512;
-  if (typeof bB !== "undefined" && bB.iD && typeof bB.iD.sI === "function") {
-    bB.iD.sI(freeLandTarget);
+  if (typeof bB !== "undefined" && bB.iD && typeof bB.iD.sP === "function") {
+    bB.iD.sP(freeLandTarget);
     return true;
   }
   return false;
@@ -339,7 +339,7 @@ __fx.openingAutomation.getTargetLand = (target) => ah.hZ[target];
 __fx.openingAutomation.getTargetTroops = (target) => ah.hn[target];
 __fx.openingAutomation.getBotAttackSnapshot = (target) => {
   var _a, _b;
-  if (target < aE.l9 || target >= aE.a19) return null;
+  if (target < aE.l9 || target >= aE.a1m) return null;
   var targetLand = ah.hZ[target];
   if (targetLand <= 0) return null;
   var targetTroops = ah.hn[target];
@@ -348,7 +348,7 @@ __fx.openingAutomation.getBotAttackSnapshot = (target) => {
   var playerTroops = ah.hn[aE.fV];
   return {
     target,
-    targetName: ah.a4x[target],
+    targetName: ah.a5Z[target],
     targetLand,
     targetTroops,
     targetDensity: Number(targetDensity.toFixed(4)),
@@ -359,7 +359,7 @@ __fx.openingAutomation.getBotAttackSnapshot = (target) => {
 };
 __fx.openingAutomation.isLiveLowDensityBotTarget = (target, mode, reserved) => {
   var _a;
-  if (target < aE.l9 || target >= aE.a19) return false;
+  if (target < aE.l9 || target >= aE.a1m) return false;
   var land = ah.hZ[target];
   if (land <= 0) return false;
   if (!__fxBorders(target, aE.fV) || !__fxCanAttack(aE.fV, target)) return false;
@@ -386,7 +386,7 @@ __fx.openingAutomation.isLiveLowDensityBotTarget = (target, mode, reserved) => {
 };
 __fx.openingAutomation.findLowDensityBorderingBots = (limit, mode) => {
   var targets = [];
-  for (var id = __fxTargetStart(aE.l9); id < aE.a19; id++) {
+  for (var id = __fxTargetStart(aE.l9); id < aE.a1m; id++) {
     if (ah.hZ[id] <= 0) continue;
     if (id === aE.fV || !__fxBorders(id, aE.fV) || !__fxCanAttack(aE.fV, id)) continue;
     var density = ah.hn[id] / (ah.hZ[id] * 150);
@@ -406,7 +406,7 @@ __fx.openingAutomation.updateSafeBotDensityTracker = () => {
   __fx.openingAutomation.safeBotDensityTrackerLastUpdate = now;
   var tracker = (_a = __fx.openingAutomation).safeBotDensityTracker || (_a.safeBotDensityTracker = /* @__PURE__ */ new Map());
   var seen = /* @__PURE__ */ new Set();
-  for (var id = __fxTargetStart(aE.l9); id < aE.a19; id++) {
+  for (var id = __fxTargetStart(aE.l9); id < aE.a1m; id++) {
     var land = ah.hZ[id];
     if (land <= 0) continue;
     var record = tracker.get(id) || {};
@@ -448,7 +448,7 @@ __fx.openingAutomation.inferBotAttackTarget = (botId) => {
       var neighbor = tile + offsets[offsetIndex];
       if (__fxTileNeutral(neighbor) || !__fxTileOwned(neighbor)) continue;
       var owner = __fxTileOwner(neighbor);
-      if (owner === botId || owner < aE.l9 || owner >= aE.a19) continue;
+      if (owner === botId || owner < aE.l9 || owner >= aE.a1m) continue;
       var record = tracker.get(owner);
       if (!record || !isFinite(record.landDelta) || record.landDelta >= 0) continue;
       var land = ah.hZ[owner];
@@ -478,7 +478,7 @@ __fx.openingAutomation.getBotExposure = (botId) => {
       if (owner === botId) continue;
       if (owner === playerId) {
         playerEdges++;
-      } else if (owner >= aE.l9 && owner < aE.a19 && ah.hZ[owner] > 0) {
+      } else if (owner >= aE.l9 && owner < aE.a1m && ah.hZ[owner] > 0) {
         botNeighbors.add(owner);
         botEdges++;
       }
@@ -512,7 +512,7 @@ __fx.openingAutomation.findWeakEncapsulatedBot = (attackPercent, mode) => {
   var recentTargets = __fx.openingAutomation.autoAttackRecentTargets;
   var best = null;
   var bestScore = -1;
-  for (var id = __fxTargetStart(aE.l9); id < aE.a19; id++) {
+  for (var id = __fxTargetStart(aE.l9); id < aE.a1m; id++) {
     var land = ah.hZ[id];
     if (land < 120 || land > Math.max(2400, ownLand * 0.1)) continue;
     if (id === playerId || !__fxBorders(id, playerId) || !__fxCanAttack(playerId, id)) continue;
@@ -570,7 +570,7 @@ __fx.openingAutomation.findBestDynamicBotAttackTarget = (tick, options) => {
   var bestScore = -1;
   var fallbackBest = null;
   var fallbackBestScore = -1;
-  for (var id = __fxTargetStart(aE.l9); id < aE.a19; id++) {
+  for (var id = __fxTargetStart(aE.l9); id < aE.a1m; id++) {
     var land = ah.hZ[id];
     if (land < minLand) continue;
     if (id === playerId || !__fxBorders(id, playerId) || !__fxCanAttack(playerId, id)) continue;
@@ -681,7 +681,7 @@ __fx.openingAutomation.findMessiahBotAttackTarget = (tick) => {
   var offsets = __fxAd == null ? void 0 : __fxAd.fn;
   if (!offsets || typeof __fxAd.hL !== "function" || typeof __fxAd.fd !== "function") return null;
   var humans = Number(aE.l9);
-  var maxPlayers = aE.a19 || 512;
+  var maxPlayers = aE.a1m || 512;
   if (!isFinite(humans) || humans < 1) return null;
   var ownTroops = ah.hn[player] || 0;
   var ownLand = ah.hZ[player] || 0;
@@ -767,7 +767,7 @@ __fx.openingAutomation.findThighClientBotAttackTarget = (tick) => {
   var tracker = (_a = __fx.openingAutomation).safeBotDensityTracker || (_a.safeBotDensityTracker = /* @__PURE__ */ new Map());
   var best = null;
   var bestScore = -1;
-  for (var id = __fxTargetStart(aE.l9); id < aE.a19; id++) {
+  for (var id = __fxTargetStart(aE.l9); id < aE.a1m; id++) {
     var land = ah.hZ[id];
     if (land <= 0 || land < minLand) continue;
     if (id === playerId || !__fxBorders(id, playerId) || !__fxCanAttack(playerId, id)) continue;
@@ -825,7 +825,7 @@ __fx.openingAutomation.findThighClientBotAttackTarget = (tick) => {
 __fx.openingAutomation.findSimpleBestBotAttackTarget = (tick) => {
   var playerId = aE.fV;
   var humans = Number(aE.l9);
-  var maxPlayers = aE.a19 || 512;
+  var maxPlayers = aE.a1m || 512;
   if (!isFinite(humans) || humans < 1) return -1;
   var recentTargets = __fx.openingAutomation.autoAttackRecentTargets;
   var best = -1;
@@ -891,7 +891,7 @@ __fx.openingAutomation.findFullsendEncapsulatedBot = (attackPercent, mode) => {
   };
   var best = -1, bestScore = -1;
   var bestInfo = null;
-  for (var id = __fxTargetStart(aE.l9); id < aE.a19; id++) {
+  for (var id = __fxTargetStart(aE.l9); id < aE.a1m; id++) {
     var land = ah.hZ[id];
     if (land <= 0) continue;
     if (id === playerId || !__fxBorders(id, playerId) || !__fxCanAttack(playerId, id)) continue;
@@ -966,7 +966,7 @@ __fx.openingAutomation.findBestLowDensityBorderingBot = (cycleProgress, mode, at
   };
   var best = -1, bestScore = -1;
   var bestInfo = null;
-  for (var id = __fxTargetStart(aE.l9); id < aE.a19; id++) {
+  for (var id = __fxTargetStart(aE.l9); id < aE.a1m; id++) {
     var land = ah.hZ[id];
     if (land <= 0) continue;
     if (id === playerId || !__fxBorders(id, playerId) || !__fxCanAttack(playerId, id)) continue;

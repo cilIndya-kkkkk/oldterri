@@ -137,11 +137,13 @@ MANUAL_ANCHORS = [
     'var ej=1000*12;this.show=function(ek){',
     'if(!b1.z.er(0)){ej=bi.el+1000*1;return;}b1.es.et(5);};',
     'this.eu=function(ev){eo=ev;};',
-    'bx.show(adK,ou,od,pow);',
+    'bx.show(ady,ou,od,pow);',
     'this.show=function(ot,ou,od,pow){',
     'function ov(){op=document.activeElement;',
     'oe.style.setProperty("--tile",size+"px");};',
     'return ".captcha-overlay{position:fixed;inset:0;z-index:5;',
+    'zr.drawImage(an8[aE.il?bj.fj[aC]:1],0,0);}',
+    'this.eq=function(){this.',
 ]
 
 

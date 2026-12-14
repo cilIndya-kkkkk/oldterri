@@ -120,7 +120,7 @@
   TOKEN=$(grep -A2 'cilIndya-kkkkk:' ~/.config/gh/hosts.yml | grep oauth_token | head -1 | sed 's/.*oauth_token: //')
   git push "https://x-access-token:${TOKEN}@github.com/cilIndya-kkkkk/oldterri.git" main
   ```
-- 游戏版本：**26 Nov 2026**（`game/latest.js`，647885 字节）。旧版备份在 `game/latest_22nov.js`。
+- 游戏版本：**14 Dec 2026**（`game/latest.js`，655117 字节）。旧版备份：`game/latest_22nov.js`、`game/latest_26 Nov 2026.js`。
 - 构建：`node build.js` → 输出 `docs/latest.js`（单文件，iOS 12 可跑）。Pages 只服务 `/docs`，所以**每次都要把产物 commit 上去**。
 
 ---
@@ -190,6 +190,27 @@ python3 ~/goodupdate/derive_hooks.py \
 | gameState | `aE.a3z` | （已改稳健判断，不需名） |
 
 **注意**：injectionA.js 里的名通过变量访问（`support.jL`、`controller.a68`、`bB.iD.iK`），不是简单键值。手工改时要找对访问形式。
+
+### 3.4 14 Dec 游戏改名记录（2026-12-11 适配，供参考）
+
+hooks.json 全部 50 个 hook 由工具派生成功（0 unresolved），9 处路径改名：
+
+| 语义 | 26 Nov | 14 Dec |
+| --- | --- | --- |
+| sendSupport | `bB.iD.s2` | `bB.iD.s9` |
+| cancelAttack | `bB.iD.sI` | `bB.iD.sP` |
+| supportCalc | `bD.h7.sT` | `bD.h7.sa` |
+| tick 计数器 | `a4N.an9` | `a4z.ann` |
+| rawPlayerNames | `ah.a4x` | `ah.a5Z` |
+| mapIsRendered | `bV.aMz` | `bV.aNe` |
+| lobby max join | `aE.a19` | `aE.a1m` |
+| gameState | `aE.a48` | `aE.a4k` |
+| setUiHidden | `bF.a6M` | `bF.a6y` |
+
+另有 **2 处 hooks 之外的锚点**本次手工修复（均已加进 `update/update.py` 的 MANUAL_ANCHORS，下次工具会自动预警）：
+- 16 框验证码包处理：`bx.show(adK,ou,od,pow);` → `bx.show(ady,ou,od,pow);`（adK→ady）
+- spawn 名字注入（D 功能）：锚点 `zE.drawImage(amU[aE.il?bj.fj[aC]:1],0,0);}` → `zr.drawImage(an8[aE.il?bj.fj[aC]:1],0,0);}`（zE→zr、amU→an8；`aE.il`/`bj.fj`/`aC`/`fs`/`fu`/`j3`/`hK` 未变）。注入代码里的 `zE` 也全部改成 `zr`。
+- **教训**：spawn 锚点当时不在 MANUAL_ANCHORS 里，工具没预警、build 会当场 fail——本次靠手工 grep 发现。MANUAL_ANCHORS 现在覆盖了它 + tick 的 `this.eq=function(){this.` 前缀。
 
 ---
 
